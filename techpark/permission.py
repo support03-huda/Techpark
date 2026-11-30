@@ -1,4 +1,4 @@
-# Last edited: 2026-11-26
+# Last edited: 2026-11-30
 # Copyright (c) 2026, Techpark International
 """Record-level access: every user sees only their own Daily Visit Reports (and those they joined);
 admins see everyone's. Visit Reports lock for salespeople a set
@@ -6,6 +6,7 @@ number of days after they were entered (TechPark Settings).
 
 2026-11-26: a manager also sees the customers, visits and lines of who reports to them (TP Team Member:
 Reports To, and Reports To by Principal for single principals).
+2026-11-30: and every visit / board line of their team's customers for those principals, whoever made it.
 Expenses follow the reporting line (TP Team Member): approvers and admins see all of them,
 a manager sees their own and those of the people reporting to them, everybody else only their own."""
 
@@ -69,6 +70,7 @@ def dvr_query_conditions(user=None, doctype=None):
 		lambda ps: f"`tabDaily Visit Report`.principal in {sql_list(ps)}",
 		lambda ps: f"ifnull(`tabDaily Visit Report`.principal, '') not in {sql_list(ps)}",
 	)
+	team += _team_customer_parts(user, "Daily Visit Report")  # 2026-11-30
 	user = frappe.db.escape(user)
 	return (
 		f"(`tabDaily Visit Report`.visited_by = {user} or `tabDaily Visit Report`.owner = {user}"
@@ -110,6 +112,7 @@ def _own_conditions(doctype, user):
 		lambda ps: f"`tab{doctype}`.principal in {sql_list(ps)}",
 		lambda ps: f"ifnull(`tab{doctype}`.principal, '') not in {sql_list(ps)}",
 	)
+	team += _team_customer_parts(user, doctype)  # 2026-11-30
 	user = frappe.db.escape(user)
 	return f"(`tab{doctype}`.`{field}` = {user} or `tab{doctype}`.owner = {user}" + "".join(" or " + t for t in team) + ")"
 
@@ -232,6 +235,20 @@ def _team_parts(user, person, has_principal, lacks_principal):
 			cond += " and " + lacks_principal(except_)
 		parts.append(f"({cond})")
 	return parts
+
+
+def _team_customer_parts(user, doctype):
+	"""2026-11-30: SQL parts: a record of a customer handled by a reporting member, for the principals
+	that report to `user`, whoever made it (other colleagues, the manager)."""
+	return _team_parts(
+		user,
+		lambda m: (
+			"exists (select 1 from `tabCustomer Agent` a where a.parenttype = 'TP Customer'"
+			f" and a.parent = `tab{doctype}`.customer and a.agent = {frappe.db.escape(m)})"
+		),
+		lambda ps: f"`tab{doctype}`.principal in {sql_list(ps)}",
+		lambda ps: f"ifnull(`tab{doctype}`.principal, '') not in {sql_list(ps)}",
+	)
 
 
 def _customer_has_any(principals):
