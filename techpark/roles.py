@@ -1,4 +1,4 @@
-# Last edited: 2026-11-26
+# Last edited: 2026-11-27
 # Copyright (c) 2026, Techpark International
 """2026-11-26: which roles do what is set in TechPark Settings > Roles (client: nothing hard coded).
 The DEFAULT_* values are only what a site starts with (patches/role_settings.py) and what is used
@@ -13,6 +13,8 @@ DEFAULT_ROLES = {
 	"app_roles": ("Sales User", "Sales Manager"),
 	# get the managers' reminder emails
 	"reminder_roles": ("Sales Manager", "TechPark Approver"),
+	# 2026-11-30: get the daily report email (visits, leads, dashboard, salespeople, follow-ups)
+	"report_roles": ("System Manager", "TechPark Approver"),
 }
 DEFAULT_APPROVER = "TechPark Approver"
 # Choice in the registration approval dialog -> roles the new login gets
@@ -67,6 +69,11 @@ def app_roles():
 
 def reminder_roles():
 	return _roles("reminder_roles")
+
+
+def report_roles():
+	"""2026-11-30: TechPark Settings > Daily Report To (Roles)."""
+	return _roles("report_roles")
 
 
 def approver_role():

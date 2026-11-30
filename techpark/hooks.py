@@ -231,6 +231,8 @@ scheduler_events = {
 		# 09:00 on the first day of every quarter: customer data still missing.
 		"0 9 1 1,4,7,10 *": ["techpark.reminders.quarterly"],
 	},
+	# 2026-11-30: the daily report goes once a day at TechPark Settings > Daily Report > Send At (Hour)
+	"hourly": ["techpark.daily_report.hourly"],
 }
 
 # scheduler_events = {

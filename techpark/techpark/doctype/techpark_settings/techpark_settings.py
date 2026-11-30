@@ -1,4 +1,4 @@
-# Last edited: 2026-11-26
+# Last edited: 2026-11-27
 # Copyright (c) 2026, Techpark International
 """TechPark Settings — reminder limits and the edit lock for salespeople."""
 
@@ -25,6 +25,9 @@ DEFAULTS = {
 	"email_from": "support@softworld.co.in",
 	"distributor_code": "TP",
 	"financial_year_start": "4",
+	# 2026-11-30: daily report email to the admins (on, at 08:00)
+	"daily_report": 1,
+	"daily_report_hour": 8,
 }
 TEXT_FIELDS = ("home_page", "email_sender_name", "email_from", "distributor_code")  # 2026-11-26: not numbers
 DAY_FIELDS = ("follow_up_escalation_days", "prospect_cold_days", "not_visited_days", "lock_days", "stale_prospect_days")
