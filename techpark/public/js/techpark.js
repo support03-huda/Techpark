@@ -1,4 +1,4 @@
-// Last edited: 2026-11-27
+// Last edited: 2026-11-30
 // Copyright (c) 2026, Techpark International
 // Helpers shared by the TechPark forms.
 
@@ -31,6 +31,14 @@ techpark.result_of = function (status) {
 // 2026-11-27 (client): a master's list shows its ID (DVS-0001) as the ID; Frappe's name column (= the name) is hidden
 (frappe.boot.techpark_masters || []).forEach((doctype) => {
 	frappe.listview_settings[doctype] = Object.assign(frappe.listview_settings[doctype] || {}, { hide_name_column: true });
+	// 2026-11-30 (client): the form sidebar shows the ID (CPR-0001) under the title, never Frappe's internal name (206)
+	frappe.ui.form.on(doctype, {
+		refresh(frm) {
+			if (!frm.doc.master_id || frm.is_new()) return;
+			const box = $(frm.page.sidebar).find(".sidebar-meta-details .form-name-copy");
+			box.attr({ "data-copy": frm.doc.master_id, title: frm.doc.master_id }).find("span").text(frm.doc.master_id);
+		},
+	});
 });
 
 // An entry locked for salespeople (TechPark Settings > Lock Entries After) opens read-only with a note.
