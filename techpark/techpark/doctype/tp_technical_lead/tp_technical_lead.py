@@ -1,4 +1,4 @@
-# Last edited: 2026-11-27
+# Last edited: 2026-12-02
 # Copyright (c) 2026, Techpark International
 """One application of a customer (Demand Survey row). Filled once, then picked on visits."""
 
@@ -145,10 +145,25 @@ class TPTechnicalLead(Document):
 		if self.is_new():
 			return
 		before = self.get_doc_before_save()
-		if before and (before.is_frozen or self.is_frozen != before.is_frozen):
+		# 2026-12-02: only a real change is refused: a save with the same values (e.g. the customer's tab
+		# saved with other rows added) went through here too and the whole customer could not be saved
+		if before and (before.is_frozen or self.is_frozen != before.is_frozen) and self.real_changes(before):
 			frappe.throw(
 				_("Technical Lead {0} is frozen: an admin must Unfreeze it before it can be changed.").format(frappe.bold(self.name))
 			)  # a plain validation error, so the customer tab shows "Technical Leads row #n: ..."
+
+	def real_changes(self, before):
+		"""2026-12-02: the data fields whose value really differs from the saved lead (1 = 1.0, None = "")."""
+		from frappe.model import no_value_fields
+
+		from techpark.customer_sync import same_value
+
+		return [
+			df.fieldname
+			for df in self.meta.fields
+			if df.fieldtype not in no_value_fields and df.fieldtype != "Table"
+			and not same_value(before.get(df.fieldname), self.get(df.fieldname))
+		]
 
 	def check_duplicate(self):
 		"""2026-11-26: one Technical Lead per customer + principal + application + production line

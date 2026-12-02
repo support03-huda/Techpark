@@ -1,4 +1,4 @@
-# Last edited: 2026-11-27
+# Last edited: 2026-12-02
 # Copyright (c) 2026, Techpark International
 """Two-way sync between the TP Customer tabs and the real records.
 
@@ -204,8 +204,10 @@ def _upsert_rows(customer, table, cfg):
 				record = frappe.get_doc(cfg["doctype"], row.record)
 				if record.customer != customer.name:
 					frappe.throw(_("{0} belongs to another customer.").format(row.record))
-				changed = {f: v for f, v in values.items() if _norm(record.get(f)) != _norm(v)}
-				if changed:
+				changed = {f: v for f, v in values.items() if not same_value(record.get(f), v)}  # 2026-12-02
+				# 2026-12-02: a frozen lead is never saved from the tab (its row is read only on the screen);
+				# saving it threw "frozen" and the whole customer, with the new rows, was not saved
+				if changed and not record.get("is_frozen"):
 					# Submitted records only accept their "Allow on Submit" fields (e.g. a DVR's lead status / stage)
 					if record.docstatus != 0 and not set(changed) <= _allowed_on_submit(cfg["doctype"]):
 						frappe.throw(
@@ -286,6 +288,19 @@ def _norm(value):
 	if isinstance(value, (int, float)):
 		return flt(value)
 	return cstr(value)
+
+
+def same_value(a, b):
+	"""2026-12-02: equal for the sync: 1 = 1.0 = "1" (a Link to a numbered master), None = "", same date text."""
+	if _norm(a) == _norm(b):
+		return True
+	a, b = cstr(a).strip(), cstr(b).strip()
+	if a == b or {a, b} <= {"", "0", "0.0"}:  # an empty number field is 0 on one side, None on the other
+		return True
+	try:
+		return flt(a) == flt(b) and a.replace(".", "", 1).isdigit() and b.replace(".", "", 1).isdigit()
+	except Exception:
+		return False
 
 
 def _lead_status(names):
