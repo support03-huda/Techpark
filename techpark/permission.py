@@ -1,4 +1,4 @@
-# Last edited: 2026-11-30
+# Last edited: 2026-12-07
 # Copyright (c) 2026, Techpark International
 """Record-level access: every user sees only their own Daily Visit Reports (and those they joined);
 admins see everyone's. Visit Reports lock for salespeople a set
@@ -216,7 +216,9 @@ def reporting(user):
 	for m in members:
 		rows = lines.get(m.name, [])
 		if m.reports_to == user:
-			out.append((m.user, None, [r.principal for r in rows if r.reports_to != user]))
+			# 2026-12-07: a principal reported to this manager too (several managers) is not excluded
+			own = {r.principal for r in rows if r.reports_to == user}
+			out.append((m.user, None, [r.principal for r in rows if r.reports_to != user and r.principal not in own]))
 		else:
 			mine = [r.principal for r in rows if r.reports_to == user]
 			if mine:
