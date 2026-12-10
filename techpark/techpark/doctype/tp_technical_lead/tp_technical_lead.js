@@ -1,4 +1,4 @@
-// Last edited: 2026-11-27
+// Last edited: 2026-12-10
 // Copyright (c) 2026, Techpark International
 // Opened from a visit's "Create a new Technical Lead": after saving, Frappe returns to that
 // visit and puts this lead in the row it was created from.
@@ -52,6 +52,8 @@ frappe.ui.form.on("TP Technical Lead", {
 	refresh(frm) {
 		frm._lead_saved = !frm.is_new() && techpark.lead_snapshot ? techpark.lead_snapshot(frm.doc) : null;
 		techpark.lead_freeze(frm); // 2026-11-27
+		// 2026-12-10 (client): Stage can be changed by hand only by admins (TechPark Settings > Admin Roles)
+		if (!frm.is_new() && !frm.doc.is_frozen) frm.set_df_property("stage", "read_only", (frm.doc.__onload || {}).can_unfreeze ? 0 : 1);
 	},
 	async validate(frm) {
 		if (!frm._lead_saved || !techpark.ask_lead_visits) return;

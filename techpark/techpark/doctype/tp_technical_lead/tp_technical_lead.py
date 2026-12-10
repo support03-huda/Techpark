@@ -1,4 +1,4 @@
-# Last edited: 2026-12-02
+# Last edited: 2026-12-10
 # Copyright (c) 2026, Techpark International
 """One application of a customer (Demand Survey row). Filled once, then picked on visits."""
 
@@ -62,6 +62,7 @@ class TPTechnicalLead(Document):
 		self.check_freeze()  # 2026-11-27
 		self.check_duplicate()  # 2026-11-26
 		self.check_frozen()  # 2026-11-26
+		self.check_stage_change()  # 2026-12-10
 		self.set_progress_effect()  # 2026-11-26
 		if self.application_master:
 			# Common application list: the name (and defaults) come from the master
@@ -110,8 +111,22 @@ class TPTechnicalLead(Document):
 
 		effect = progress_effect(self.progress)
 		self.is_closed = 1 if effect.closes_lead else 0
-		if effect.moves_to_stage:
+		# 2026-12-10: only when the Progress is new or changed, so an admin's Stage change (Sales -> Development
+		# for bulk trials) is not undone by an unchanged Regularised
+		if effect.moves_to_stage and (self.is_new() or self.has_value_changed("progress")):
 			self.stage = effect.moves_to_stage
+
+	def check_stage_change(self):
+		"""2026-12-10 (client): the Stage of a saved lead is changed by hand only by admins
+		(TechPark Settings > Admin Roles); visits and the Progress still move it for everyone."""
+		if self.is_new() or not self.has_value_changed("stage"):
+			return
+		from techpark.permission import is_manager
+
+		if not is_manager():
+			frappe.throw(_("Only an admin can change the Stage of a Technical Lead."), frappe.PermissionError)
+		before = self.get_doc_before_save()
+		self.add_comment("Info", _("Stage changed: {0} → {1}").format(before.stage or "-", self.stage or "-"))
 
 	def on_update(self):
 		self.update_visits()  # 2026-11-26
