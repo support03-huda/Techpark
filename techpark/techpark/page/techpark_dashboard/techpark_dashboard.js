@@ -1,5 +1,7 @@
-// Last edited: 2026-11-27
+// Last edited: 2026-12-10
 // Copyright (c) 2026, Techpark International
+// 2026-12-10 (client): new look from the approved design: light greeting banner with chips, pill tabs with
+// icons, tinted KPI cards, sales pipeline strip, This week + follow-ups, Team follow-ups, High-priority lines.
 // TechPark Dashboard (same look as the UG dashboard): greeting with the headline numbers, clickable KPI cards
 // for follow-ups and the development funnel, charts of visits / pipeline / principals, what needs action,
 // a sales-person table, customers and expenses. Salespeople see their own work, managers the team.
@@ -16,6 +18,32 @@ const TPD_COLORS = {
 };
 const TPD_STAGE_COLOR = { Development: "#f08c00", Sales: "#1d6fb8" };
 const TPD_PALETTE = [TPD_COLORS.blue, TPD_COLORS.teal, TPD_COLORS.amber, TPD_COLORS.violet, TPD_COLORS.green, TPD_COLORS.orange, TPD_COLORS.slate, TPD_COLORS.maroon];
+// 2026-12-10: design look: stroke icons (SVG path) and tint / ink pairs
+const TPD_ICON = {
+	today: "M3 12l9-8 9 8M5 10v10h14V10",
+	development: "M8 6l-6 6 6 6M16 6l6 6-6 6",
+	visits: "M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12zM12 11.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5",
+	calendar: "M4 6h16v14H4zM4 10h16M9 3v4M15 3v4",
+	team: "M16 20v-1a4 4 0 0 0-8 0v1M12 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6M20 20v-1a3 3 0 0 0-2-2.8M4 20v-1a3 3 0 0 1 2-2.8",
+	customers: "M3 21V7l9-4 9 4v14M9 21v-6h6v6",
+	expenses: "M4 7h16v12H4zM4 11h16M15 15h2",
+	alert: "M12 8v5M12 16.5v.5M10.3 3.9 2.6 17a2 2 0 0 0 1.7 3h15.4a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0",
+	check: "M20 6 9 17l-5-5",
+	person: "M16 20v-1a4 4 0 0 0-8 0v1M12 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6",
+	clock: "M12 7v5l3 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18",
+	enquiry: "M4 5h16v11H8l-4 4z",
+	order: "M6 7h12l-1 13H7zM9 7a3 3 0 0 1 6 0",
+	delivery: "M3 7h11v9H3zM14 10h4l3 3v3h-7M7 19a2 2 0 1 0 0-.1M17 19a2 2 0 1 0 0-.1",
+	payment: "M4 7h16v12H4zM4 11h16M15 15h2",
+	phone: "M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2",
+	flag: "M5 21V4h11l-2 4 2 4H5",
+};
+const TPD_TINT = {
+	red: ["#FCE6E8", "#9B1C2C"], green: ["#E3F3EA", "#17663F"], amber: ["#FDF0D8", "#8A5300"],
+	violet: ["#ECE8FB", "#4B3BA8"], blue: ["#E5EEFB", "#1F4FA8"], maroon: ["#F7E6E9", "#8E1B2A"],
+};
+const TPD_AVATARS = ["maroon", "blue", "green", "amber", "violet"];
+const tpd_svg = (key, size) => `<svg width="${size || 18}" height="${size || 18}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${TPD_ICON[key] || ""}"></path></svg>`;
 
 frappe.pages["techpark-dashboard"].on_page_load = function (wrapper) {
 	const page = frappe.ui.make_app_page({ parent: wrapper, title: __("TechPark Dashboard"), single_column: true });
@@ -116,10 +144,11 @@ class TPDashboard {
 	due_pill(date) {
 		const d = this.days_to(date);
 		if (d === null) return `<span class="tpd-pill gray">${__("No date")}</span>`;
-		if (d < 0) return `<span class="tpd-pill red">${__("{0}d overdue", [-d])}</span>`;
+		// 2026-12-10: wording of the design ("1 day overdue", "Sat, 12 Dec")
+		if (d < 0) return `<span class="tpd-pill solid-red">${-d === 1 ? __("1 day overdue") : __("{0} days overdue", [-d])}</span>`;
 		if (d === 0) return `<span class="tpd-pill orange">${__("Today")}</span>`;
 		if (d === 1) return `<span class="tpd-pill amber">${__("Tomorrow")}</span>`;
-		return `<span class="tpd-pill blue">${frappe.datetime.str_to_user(date)}</span>`;
+		return `<span class="tpd-pill blue">${this.esc(moment(date).format("ddd, D MMM"))}</span>`;
 	}
 
 	report(options) {
@@ -133,13 +162,16 @@ class TPDashboard {
 		if (!tabs.some((t) => t.key === this.tab)) this.tab = tabs[0].key;
 		this.$body.html(`
 			${this.hero_html(d)}
-			<div class="tpd-tabs">${tabs
-				.map((t) => `<div class="tpd-tab ${t.key === this.tab ? "active" : ""}" data-tab="${t.key}">${this.esc(t.label)}${
-					t.count ? `<span class="tpd-tab-count ${t.alert ? "alert" : ""}">${t.count}</span>` : ""}</div>`)
-				.join("")}</div>
+			<nav class="tpd-tabs" aria-label="${__("Sections")}">${tabs
+				.map((t) => `<button type="button" class="tpd-tab ${t.key === this.tab ? "active" : ""}" data-tab="${t.key}">${tpd_svg(t.key, 17)}<span>${this.esc(t.label)}</span>${
+					t.count ? `<span class="tpd-tab-count ${t.alert ? "alert" : ""}">${t.count}</span>` : ""}</button>`)
+				.join("")}</nav>
 			<div class="tpd-pane"></div>
 		`);
 		this.$body.find(".tpd-tab").on("click", (e) => this.show_tab($(e.currentTarget).data("tab")));
+		// 2026-12-10: banner buttons and chips
+		this.$body.find(".tpd-hero [data-tab]").on("click", (e) => this.show_tab($(e.currentTarget).data("tab")));
+		this.$body.find(".tpd-hero [data-visit]").on("click", (e) => this.go("Form", "Daily Visit Report", $(e.currentTarget).data("visit")));
 		this.show_tab(this.tab);
 	}
 
@@ -167,13 +199,25 @@ class TPDashboard {
 		this.$body.find(".tpd-tab").removeClass("active").filter(`[data-tab="${key}"]`).addClass("active");
 		const d = this.data;
 		const panes = {
+			// 2026-12-10: layout of the approved design
 			today: `
-				<div class="tpd-grid tpd-action"></div>
-				<div class="tpd-section">${__("Sales follow-ups")}<span class="tpd-muted">${__("lines at each follow-up of the sales cycle")}</span></div>
-				<div class="tpd-grid tpd-sales-fu"></div>
-				<div class="tpd-row">
-					<div class="tpd-panel"><h4>${__("Open follow-ups")}<span class="tpd-muted">${__("earliest first")}</span></h4><div class="tpd-follow"></div></div>
-					<div class="tpd-panel"><h4>${__("High-priority lines")}<span class="tpd-muted">${__("open")}</span></h4><div class="tpd-hot"></div></div>
+				<div class="tpd-kpis tpd-action"></div>
+				<section class="tpd-card">
+					<div class="tpd-card-head"><div><h2>${__("Sales pipeline")}</h2><div class="tpd-muted">${__("Lines at each follow-up of the sales cycle")}</div></div>
+						<a class="tpd-link" data-go="techpark-sales-board">${__("Open Sales Board")} →</a></div>
+					<div class="tpd-pipe tpd-sales-fu"></div>
+				</section>
+				<div class="tpd-split">
+					<section class="tpd-card tpd-split-main">
+						<div class="tpd-card-head"><h2>${__("This week")}</h2><span class="tpd-muted tpd-week-range"></span></div>
+						<div class="tpd-week"></div>
+						<h3 class="tpd-h3">${__("Open follow-ups")} <span>· ${__("earliest first")}</span></h3>
+						<div class="tpd-follow"></div>
+					</section>
+					<div class="tpd-split-side">
+						<section class="tpd-card"><h2>${__("Team follow-ups")}</h2><div class="tpd-team"></div></section>
+						<section class="tpd-card tpd-grow"><h2>${__("High-priority lines")}</h2><div class="tpd-hot"></div></section>
+					</div>
 				</div>`,
 			development: `
 				<div class="tpd-grid tpd-funnel"></div>
@@ -208,6 +252,9 @@ class TPDashboard {
 		this.render_sales_follow_ups(d.pipeline.follow_ups || []);
 		this.render_follow_ups(d.follow_ups.list);
 		this.render_hot(d.opportunities.hot);
+		this.render_week(d); // 2026-12-10
+		this.render_team(d.follow_ups.by_owner || []); // 2026-12-10
+		this.$body.find(".tpd-pane [data-go]").on("click", (e) => this.go($(e.currentTarget).data("go")));
 		this.render_funnel(d);
 		this.render_people(d.opportunities.by_person);
 		this.render_customers(d);
@@ -389,15 +436,81 @@ class TPDashboard {
 		d.show();
 	}
 
-	// Greeting only: the numbers are in the tabs (the user asked to drop the header's number cards).
+	// 2026-12-10: light banner of the approved design: date pill, greeting, what needs attention, 3 chips
 	hero_html(d) {
 		const name = frappe.boot.user.first_name || (d.user.name || "").split(" ")[0];
 		const hour = new Date().getHours();
 		const greet = hour < 12 ? __("Good morning") : hour < 17 ? __("Good afternoon") : __("Good evening");
-		return `<div class="tpd-hero">
-			<h2>${this.esc(greet)}${name ? ", " + this.esc(name) : ""}</h2>
-			<div class="tpd-sub">${__("TechPark International")} · ${d.sales_person ? this.esc(d.user.name) : d.user.is_manager ? __("whole team") : __("your work")} · ${frappe.datetime.str_to_user(d.today)}</div>
-		</div>`;
+		const f = d.follow_ups;
+		const whose = d.sales_person ? __("{0}'s day", [this.esc(d.user.name)]) : d.user.is_manager ? __("your team's day") : __("your day");
+		const later = Math.max(0, f.week - f.today);
+		const sub = (f.overdue
+			? __("{0} follow-up(s) need attention right away", [f.overdue])
+			: __("nothing is overdue")) + (later ? __(", and {0} more lined up for this week.", [later]) : ".");
+		const next = (f.list || [])[0];
+		const next_btn = next
+			? `<button class="tpd-btn-solid" data-visit="${this.esc(next.visit)}">${this.esc(next.date && next.date < d.today
+				? __("Call {0} now", [next.customer]) : __("Next: {0}", [next.customer]))}</button>`
+			: "";
+		const chip = (label, value, tab) => `<button type="button" class="tpd-chip" data-tab="${tab}"><span>${this.esc(label)}</span><b>${format_number(value || 0, null, 0)}</b></button>`;
+		return `<section class="tpd-hero">
+			<div class="tpd-blob one" aria-hidden="true"></div><div class="tpd-blob two" aria-hidden="true"></div>
+			<div class="tpd-hero-text">
+				<div class="tpd-hero-pill">${__("TechPark International")} · ${this.esc(moment(d.today).format("ddd, D MMM YYYY"))}</div>
+				<h1>${this.esc(greet)}${name ? ", " + this.esc(name) : ""}</h1>
+				<p>${__("Here's {0} at a glance", [whose])} — ${sub}</p>
+				<div class="tpd-hero-btns">${next_btn}<button class="tpd-btn-line" data-tab="calendar">${__("View calendar")}</button></div>
+			</div>
+			<div class="tpd-chips">
+				${chip(__("Customers"), d.customers.total, "customers")}
+				${chip(__("Visits"), d.visits.this_month, "visits")}
+				${chip(__("In development"), d.opportunities.development, "development")}
+			</div>
+		</section>`;
+	}
+
+	// 2026-12-10: Mon–Sun of this week; a dot on days with follow-ups (red: passed, blue: coming)
+	render_week(d) {
+		const $el = this.$body.find(".tpd-week");
+		if (!$el.length) return;
+		const days = d.follow_ups.days || {};
+		const monday = moment(d.today).subtract((moment(d.today).isoWeekday() + 6) % 7, "days");
+		const sunday = moment(monday).add(6, "days");
+		this.$body.find(".tpd-week-range").text(`${monday.format("D")} – ${sunday.format("D MMM")}`);
+		let html = "";
+		for (let i = 0; i < 7; i++) {
+			const day = moment(monday).add(i, "days");
+			const key = day.format("YYYY-MM-DD");
+			const dot = days[key] ? (key < d.today ? "past" : "next") : "";
+			html += `<button type="button" class="tpd-day ${key === d.today ? "today" : ""}" title="${this.esc(days[key] ? __("{0} follow-up(s)", [days[key]]) : "")}">
+				<span class="dow">${this.esc(day.format("ddd").toUpperCase())}</span><span class="num">${day.date()}</span><i class="${dot}"></i></button>`;
+		}
+		$el.html(html);
+		$el.find(".tpd-day").on("click", () => this.show_tab("calendar"));
+	}
+
+	initials(name) {
+		return (name || "?").split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join("");
+	}
+
+	avatar(name) {
+		let h = 0;
+		for (const c of name || "") h = (h * 31 + c.charCodeAt(0)) % 997;
+		const [bg, fg] = TPD_TINT[TPD_AVATARS[h % TPD_AVATARS.length]];
+		return `<span class="tpd-avatar" style="background:${bg};color:${fg}">${this.esc(this.initials(name))}</span>`;
+	}
+
+	// 2026-12-10: Team follow-ups panel
+	render_team(rows) {
+		const $el = this.$body.find(".tpd-team");
+		if (!$el.length) return;
+		if (!rows.length) {
+			$el.html(`<div class="tpd-empty">${__("No open follow-ups.")}</div>`);
+			return;
+		}
+		$el.html(rows.map((p) => `<div class="tpd-member">${this.avatar(p.name)}
+			<div class="main"><div class="n">${this.esc(p.name)}</div><div class="d">${this.esc(__("{0} open follow-up(s)", [p.open]))}</div></div>
+			<span class="tpd-pill ${p.overdue ? "red" : "green"}">${p.overdue ? __("{0} overdue", [p.overdue]) : __("On track")}</span></div>`).join(""));
 	}
 
 	kpis(selector, cards) {
@@ -412,30 +525,54 @@ class TPDashboard {
 		});
 	}
 
+	// 2026-12-10: tinted cards with an icon and a tag, as in the approved design
 	render_action(d) {
+		const $grid = this.$body.find(".tpd-action");
+		if (!$grid.length) return;
 		const f = d.follow_ups;
+		const today = frappe.datetime.get_today();
 		const todo = (date) => () => this.go("List", "ToDo", { status: "Open", reference_type: "Daily Visit Report", date });
-		this.kpis(".tpd-action", [
-			[__("Overdue Follow-ups"), f.overdue, __("date has passed: call or visit"), TPD_COLORS.red, todo(["<", frappe.datetime.get_today()])],
-			[__("Due Today"), f.today, __("follow-ups for today"), TPD_COLORS.orange, todo(frappe.datetime.get_today())],
-			[__("Due This Week"), f.week, __("next 7 days"), TPD_COLORS.amber, todo(["between", [frappe.datetime.get_today(), frappe.datetime.add_days(frappe.datetime.get_today(), 7)]])],
-			[__("Prospects Waiting"), f.stale_prospects, __("prospect for {0}+ days", [f.stale_days]), TPD_COLORS.violet, () => this.go("List", "TP Customer", { customer_status: techpark.K("TP Customer Status", "Prospect") })],
-			[__("Lines Overdue"), d.opportunities.overdue, __("next action date passed"), TPD_COLORS.maroon, () => this.go("techpark-development-board")],
-		]);
+		const coming = (f.list || []).find((r) => r.date && r.date >= d.today);
+		const cards = [
+			[__("Overdue follow-ups"), f.overdue, f.overdue ? __("ACT NOW") : __("ALL CLEAR"), __("Date passed: call or visit"), f.overdue ? "red" : "green", f.overdue ? "alert" : "check", todo(["<", today])],
+			[__("Due today"), f.today, f.today ? __("TODAY") : __("ALL CLEAR"), __("Follow-ups for today"), f.today ? "amber" : "green", "check", todo(today)],
+			[__("Due this week"), f.week, __("7 DAYS"), coming ? `${coming.customer} · ${moment(coming.date).format("D MMM")}` : __("Next 7 days"), "amber", "calendar",
+				todo(["between", [today, frappe.datetime.add_days(today, 7)]])],
+			[__("Prospects waiting"), f.stale_prospects, __("{0}+ DAYS", [f.stale_days]), __("Idle for {0} days or more", [f.stale_days]), "violet", "person",
+				() => this.go("List", "TP Customer", { customer_status: techpark.K("TP Customer Status", "Prospect") })],
+			[__("Lines overdue"), d.opportunities.overdue, __("PAST DATE"), __("Next action date passed"), "blue", "clock", () => this.go("techpark-development-board")],
+		];
+		cards.forEach(([label, value, tag, sub, tint, icon, action]) => {
+			const [bg, fg] = TPD_TINT[tint];
+			$(`<button type="button" class="tpd-kcard" style="background:${bg}">
+				<div class="top"><span class="ic" style="color:${fg}">${tpd_svg(icon, 20)}</span><span class="tag" style="background:${fg}">${this.esc(tag)}</span></div>
+				<div class="v">${format_number(value || 0, null, 0)}</div><div class="l">${this.esc(label)}</div><div class="s">${this.esc(sub)}</div></button>`)
+				.on("click", action)
+				.appendTo($grid);
+		});
 	}
 
+	// 2026-12-10: one strip, a filled segment for each follow-up with lines in it
 	render_sales_follow_ups(rows) {
+		const $el = this.$body.find(".tpd-sales-fu");
+		if (!$el.length) return;
 		const info = {
-			"Enquiry Follow-up": [__("enquiry to follow up"), TPD_COLORS.blue],
-			"Order Follow-up": [__("order to follow up"), TPD_COLORS.orange],
-			"Delivery Follow-up": [__("delivery to follow up"), TPD_COLORS.teal],
-			"Payment Follow-up": [__("payment to collect"), TPD_COLORS.red],
+			"Enquiry Follow-up": [__("enquiry to follow up"), "#1F4FA8", "enquiry"],
+			"Order Follow-up": [__("orders to follow up"), "#2D5BB8", "order"],
+			"Delivery Follow-up": [__("deliveries to follow up"), "#0F766E", "delivery"],
+			"Payment Follow-up": [__("payments to collect"), "#8E1B2A", "payment"],
 		};
+		if (!rows.length) {
+			$el.html(`<div class="tpd-empty">${__("No sales lines yet.")}</div>`);
+			return;
+		}
 		// 2026-11-27: r.key = the App Key (the status may be renamed)
-		this.kpis(".tpd-sales-fu", rows.map((r) => [
-			__(r.status), r.value, (info[r.key || r.status] || [""])[0], (info[r.key || r.status] || [, TPD_COLORS.slate])[1],
-			() => this.report({ status: r.status }),
-		]));
+		$el.html(rows.map((r, i) => {
+			const [sub, color, icon] = info[r.key || r.status] || ["", "#475569", "enquiry"];
+			return `<button type="button" class="tpd-seg ${r.value ? "on" : ""}" data-i="${i}" style="--c:${color}">
+				<span class="l">${tpd_svg(icon, 16)}${this.esc(__(r.status))}</span><span class="v">${format_number(r.value || 0, null, 0)}</span><span class="s">${this.esc(sub)}</span></button>`;
+		}).join(""));
+		$el.find(".tpd-seg").on("click", (e) => this.report({ status: rows[$(e.currentTarget).data("i")].status }));
 	}
 
 	list(selector, rows, render, open, empty) {
@@ -448,19 +585,41 @@ class TPDashboard {
 		$el.find("li").on("click", (e) => open(rows[$(e.currentTarget).data("i")]));
 	}
 
+	// 2026-12-10: avatar rows; overdue ones tinted red
 	render_follow_ups(rows) {
-		this.list(".tpd-follow", rows,
-			(r) => `<div class="main"><div class="n">${this.esc(r.customer)}</div><div class="d">${this.esc(r.note || "")}${r.owner && this.data.user.is_manager ? " · " + this.esc(r.owner) : ""}</div></div>${this.due_pill(r.date)}`,
-			(r) => this.go("Form", "Daily Visit Report", r.visit),
-			__("No open follow-ups. All caught up!"));
+		const $el = this.$body.find(".tpd-follow");
+		if (!$el.length) return;
+		if (!rows || !rows.length) {
+			$el.html(`<div class="tpd-empty">${__("No open follow-ups. All caught up!")}</div>`);
+			return;
+		}
+		$el.html(rows.map((r, i) => {
+			const late = r.date && r.date < this.data.today;
+			return `<div class="tpd-fu ${late ? "late" : ""}" data-i="${i}">${this.avatar(r.owner || r.customer)}
+				<div class="main"><div class="n">${this.esc(r.customer)}</div>
+					${r.note ? `<div class="d">“${this.esc(r.note)}”</div>` : ""}
+					${r.owner ? `<div class="o">${this.esc(r.owner)}</div>` : ""}</div>
+				${this.due_pill(r.date)}
+				<button type="button" class="tpd-icon-btn" aria-label="${__("Open visit")}">${tpd_svg("phone", 17)}</button></div>`;
+		}).join(""));
+		$el.find(".tpd-fu").on("click", (e) => this.go("Form", "Daily Visit Report", rows[$(e.currentTarget).data("i")].visit));
 	}
 
+	// 2026-12-10: list, or the design's empty state with a "Set a priority" button
 	render_hot(rows) {
-		this.list(".tpd-hot", rows,
-			(r) => `<div class="main"><div class="n">${this.esc(r.customer)} · ${this.esc(r.application)}</div>
-				<div class="d">${this.esc([r.principal, r.status].filter(Boolean).join(" · "))}</div></div>${this.due_pill(r.date)}`,
-			(r) => this.go("Form", "TP Opportunity", r.name),
-			__("No high-priority lines. Set Priority on an opportunity."));
+		const $el = this.$body.find(".tpd-hot");
+		if (!$el.length) return;
+		if (!rows || !rows.length) {
+			$el.html(`<div class="tpd-hot-empty"><span class="ic">${tpd_svg("flag", 26)}</span>
+				<b>${__("Nothing flagged yet")}</b><span class="tpd-muted">${__("Set Priority on an opportunity to pin it here.")}</span>
+				<button type="button" class="tpd-btn-outline">${__("Set a priority")}</button></div>`);
+			$el.find("button").on("click", () => this.go("List", "TP Opportunity"));
+			return;
+		}
+		$el.html(rows.map((r, i) => `<div class="tpd-fu" data-i="${i}">${this.avatar(r.customer)}
+			<div class="main"><div class="n">${this.esc(r.customer)} · ${this.esc(r.application)}</div>
+				<div class="o">${this.esc([r.principal, r.status].filter(Boolean).join(" · "))}</div></div>${this.due_pill(r.date)}</div>`).join(""));
+		$el.find(".tpd-fu").on("click", (e) => this.go("Form", "TP Opportunity", rows[$(e.currentTarget).data("i")].name));
 	}
 
 	render_funnel(d) {

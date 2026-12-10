@@ -1,4 +1,4 @@
-# Last edited: 2026-11-27
+# Last edited: 2026-12-10
 # Copyright (c) 2026, Techpark International
 """Data of the TechPark Dashboard page (techpark-dashboard) and the Development Board page
 (techpark-development-board).
@@ -75,6 +75,9 @@ def get_dashboard(sales_person=None):
 				}
 				for f in follow_ups[:8]
 			],
+			# 2026-12-10: new dashboard look: Team follow-ups panel (open / overdue per person) and the week strip dots
+			"by_owner": _follow_ups_by_owner(follow_ups, now),
+			"days": _follow_up_days(follow_ups, now),
 		},
 		"visits": {
 			"this_month": sum(1 for v in visits if getdate(v.visit_date) >= month_start),
@@ -387,6 +390,26 @@ def _follow_ups(user, team, now):
 		out.append(t)
 	out.sort(key=lambda t: (t.due is None, t.due or now))
 	return out
+
+
+def _follow_ups_by_owner(follow_ups, now):
+	"""2026-12-10: [{name, open, overdue}] per person, most overdue first (dashboard Team follow-ups)."""
+	people = {}
+	for f in follow_ups:
+		p = people.setdefault(f.owner_name or "-", {"name": f.owner_name or "-", "open": 0, "overdue": 0})
+		p["open"] += 1
+		if f.due and f.due < now:
+			p["overdue"] += 1
+	return sorted(people.values(), key=lambda p: (-p["overdue"], -p["open"], p["name"]))
+
+
+def _follow_up_days(follow_ups, now):
+	"""2026-12-10: {date: count} of follow-ups due a week either side of today (dashboard week strip)."""
+	days = {}
+	for f in follow_ups:
+		if f.due and add_days(now, -7) <= f.due <= add_days(now, 7):
+			days[str(f.due)] = days.get(str(f.due), 0) + 1
+	return days
 
 
 def _monthly(rows, since, value, date_field):
