@@ -27,9 +27,11 @@ add_to_apps_screen = [
 # ------------------
 
 # include js, css files in header of desk.html
-app_include_js = ["/assets/techpark/js/techpark.js"]
+# 2026-12-10: bundles (bench build gives each a new hashed file name), because the live host caches
+# /assets/... files for a year ("immutable"), so a changed plain techpark.js / css never reached the browsers
+app_include_js = ["techpark.bundle.js"]
 # 2026-12-10 (client): desk theme; colours picked in TechPark Settings > Branding > Theme
-app_include_css = ["/assets/techpark/css/techpark_theme.css"]
+app_include_css = ["techpark_theme.bundle.css"]
 
 # Expense Approvals menu only for users who can approve (see techpark/boot.py).
 extend_bootinfo = "techpark.boot.extend_bootinfo"

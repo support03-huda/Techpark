@@ -2,18 +2,12 @@
 // Copyright (c) 2026, Techpark International
 // Helpers shared by the TechPark forms.
 
-// 2026-12-10 (client): desk theme from TechPark Settings > Branding > Theme; css/techpark_theme.css keys on it
+// 2026-12-10 (client): desk theme from TechPark Settings > Branding > Theme; css/techpark_theme.bundle.css keys on it.
+// 2026-12-10: this file is now a bundle (techpark.bundle.js) so a new build reaches the browsers; the stylesheet
+// comes only from hooks.py (app_include_css), the fallback that added an unversioned link is gone.
 (function () {
 	const theme = String((frappe.boot && frappe.boot.techpark_theme) || "Maroon").toLowerCase().replace(/\s+/g, "-");
 	document.documentElement.setAttribute("data-tp-theme", theme);
-	// 2026-12-10: the stylesheet also comes from hooks.py (app_include_css); add it here if the desk didn't
-	// (hooks still cached on the server), so the theme shows anyway
-	if (!document.querySelector('link[href*="techpark_theme.css"]')) {
-		const link = document.createElement("link");
-		link.rel = "stylesheet";
-		link.href = "/assets/techpark/css/techpark_theme.css?v=20261210";
-		document.head.appendChild(link);
-	}
 })();
 
 // 2026-11-27: master values by App Key (renameable); also in public/js/techpark.js
