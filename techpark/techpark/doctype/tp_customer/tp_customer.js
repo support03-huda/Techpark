@@ -420,6 +420,7 @@ techpark.customer_master.render_commercial = function (frm) {
 };
 
 // Technical Lead tab: small cards (main info of each lead) above the table; a click opens the row.
+// 2026-12-10 (client): cards redesigned, with Stage / Status / Progress / Channel.
 techpark.customer_master.render_technical = async function (frm) {
 	if (!frm.fields_dict.technical_html) return;
 	const M = techpark.customer_master;
@@ -441,25 +442,50 @@ techpark.customer_master.render_technical = async function (frm) {
 		...(r.principal_share ? [`${r.principal || __("Principal")} ${Math.round(r.principal_share)}%`] : []),
 		// 2026-11-21: competitors are shown on the Technical Lead only (client)
 	];
-	const PROGRESS = { Approved: "green", "Evaluation Failed": "red", "Not Started": "gray", Quoted: "orange" };
+	// 2026-12-10 (client): new card look with Stage, Status, Progress and Channel; colours from the masters
+	// (TP Stage / TP Lead Progress Colour field), was a fixed Progress colour list
+	const pill = (master, value, fallback) =>
+		value ? `<span class="indicator-pill ${techpark.colour(master, value, fallback)}">${esc(__(value))}</span>` : `<span class="text-muted">—</span>`;
+	const info = (label, html) => `<div class="tp-lc-info"><div class="tp-lc-label">${esc(label)}</div><div class="tp-lc-value">${html}</div></div>`;
 
 	const cards = leads.map((r) => {
-		const sub = [r.grinding_process, categories[String(r.supplier_product_category)]].filter(Boolean).map(esc).join(" · ");
+		const sub = [r.principal, categories[String(r.supplier_product_category)], r.grinding_process].filter(Boolean).map(esc).join(" · ");
 		const demand = [money(r.annual_demand_amount), r.annual_quantity ? format_number(r.annual_quantity, null, 0) + " " + __("pcs") : ""].filter(Boolean).join(" · ");
 		const shares = share_list(r).slice(0, 3).join("  ");
-		const pills = [
-			r.progress ? `<span class="indicator-pill ${PROGRESS[r.progress] || "blue"}">${esc(__(r.progress))}</span>` : "",
-			r.current_status ? `<span class="indicator-pill ${techpark.colour("TP Stage", r.stage, "orange")}">${esc(__(r.current_status))}</span>` : "",
-		].join(" ");
-		return `<div class="tp-lead-card" data-row="${esc(r.name)}" style="cursor:pointer; border:1px solid var(--border-color); border-top:3px solid #8e2229; border-radius:var(--border-radius); padding:10px 12px; background:var(--fg-color);">
-			<div style="font-weight:700; font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(r.application || __("(no application)"))}</div>
-			<div class="text-muted" style="font-size:11px; min-height:16px;">${sub}</div>
-			${demand ? `<div style="font-size:12px; margin-top:6px;">${esc(demand)}</div>` : ""}
-			${shares ? `<div class="text-muted" style="font-size:11px; margin-top:2px;">${esc(shares)}</div>` : ""}
-			${pills.trim() ? `<div style="margin-top:8px;">${pills}</div>` : ""}
+		const accent = techpark.colour("TP Stage", r.stage, "orange");
+		const foot = [demand, shares].filter(Boolean).map(esc).join(" · ");
+		return `<div class="tp-lead-card" data-row="${esc(r.name)}" style="--tp-lc: var(--${accent}-500, #8e2229)">
+			<div class="tp-lc-head">
+				<div class="tp-lc-title" title="${esc(r.application || "")}">${esc(r.application || __("(no application)"))}</div>
+				<div class="tp-lc-id">${r.is_frozen ? `<span title="${esc(__("Frozen"))}">&#128274;</span> ` : ""}${esc(r.record || __("New"))}</div>
+			</div>
+			<div class="tp-lc-sub">${sub || "&nbsp;"}</div>
+			<div class="tp-lc-grid">
+				${info(__("Stage"), pill("TP Stage", r.stage, "orange"))}
+				${info(__("Status"), r.current_status ? `<span class="indicator-pill ${accent}">${esc(__(r.current_status))}</span>` : `<span class="text-muted">—</span>`)}
+				${info(__("Progress"), pill("TP Lead Progress", r.progress, "blue"))}
+				${info(__("Channel"), r.distribution_channel ? `<span class="tp-lc-text">${esc(__(r.distribution_channel))}</span>` : `<span class="text-muted">—</span>`)}
+			</div>
+			${foot ? `<div class="tp-lc-foot">${foot}</div>` : ""}
 		</div>`;
 	});
-	$wrapper.html(`<div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(220px, 1fr)); gap:10px; padding:12px 0 4px;">${cards.join("")}</div>`);
+	$wrapper.html(`<style>
+		.tp-lc-wrap { display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:12px; padding:12px 0 6px; }
+		.tp-lead-card { cursor:pointer; background:var(--fg-color); border:1px solid var(--border-color); border-radius:12px; padding:12px 14px;
+			box-shadow:inset 0 3px 0 var(--tp-lc); transition:box-shadow .15s, transform .15s; min-width:0; }
+		.tp-lead-card:hover { transform:translateY(-2px); box-shadow:inset 0 3px 0 var(--tp-lc), 0 8px 20px rgba(0,0,0,.08); }
+		.tp-lc-head { display:flex; align-items:baseline; gap:8px; margin-top:2px; }
+		.tp-lc-title { flex:1; min-width:0; font-weight:700; font-size:14px; color:var(--heading-color); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+		.tp-lc-id { font-size:11px; color:var(--text-muted); white-space:nowrap; }
+		.tp-lc-sub { font-size:12px; color:var(--text-muted); margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+		.tp-lc-grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:8px 10px; margin-top:10px; padding-top:10px; border-top:1px dashed var(--border-color); }
+		.tp-lc-info { min-width:0; }
+		.tp-lc-label { font-size:10.5px; font-weight:600; letter-spacing:.04em; text-transform:uppercase; color:var(--text-muted); margin-bottom:3px; }
+		.tp-lc-value { font-size:12px; }
+		.tp-lc-value .indicator-pill { white-space:normal; height:auto; line-height:1.35; padding-top:3px; padding-bottom:3px; } /* full name, wraps if long */
+		.tp-lc-text { font-weight:600; color:var(--text-color); }
+		.tp-lc-foot { margin-top:10px; font-size:11.5px; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+	</style><div class="tp-lc-wrap">${cards.join("")}</div>`);
 	$wrapper.find(".tp-lead-card").on("click", function () {
 		const row = frm.fields_dict.technical_leads.grid.get_row($(this).data("row"));
 		if (row) row.show_form();
