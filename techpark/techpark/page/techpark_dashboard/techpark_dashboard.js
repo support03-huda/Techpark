@@ -560,7 +560,7 @@ class TPDashboard {
 			"Enquiry Follow-up": [__("enquiry to follow up"), "#1F4FA8", "enquiry"],
 			"Order Follow-up": [__("orders to follow up"), "#2D5BB8", "order"],
 			"Delivery Follow-up": [__("deliveries to follow up"), "#0F766E", "delivery"],
-			"Payment Follow-up": [__("payments to collect"), "#8E1B2A", "payment"],
+			"Payment Follow-up": [__("payments to collect"), "var(--tp-accent, #8E1B2A)", "payment"], // 2026-12-10: theme colour
 		};
 		if (!rows.length) {
 			$el.html(`<div class="tpd-empty">${__("No sales lines yet.")}</div>`);

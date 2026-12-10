@@ -1,4 +1,4 @@
-# Last edited: 2026-11-27
+# Last edited: 2026-12-10
 # Copyright (c) 2026, Techpark International
 """Desk boot: the Expense Approvals menu only for users who can approve expenses
 (approvers, admins, and managers somebody reports to in TP Team Member).
@@ -29,6 +29,10 @@ def extend_bootinfo(bootinfo):
 	# 2026-11-27: a new Technical Lead shows its Progress (TP Lead Progress > Default) and Stage (Development) at once
 	bootinfo.techpark_default_lead_progress = default_lead_progress()
 	bootinfo.techpark_status_results = {r.name: r.result for r in status_rows()}  # 2026-11-27: status colours
+	# 2026-12-10 (client): desk theme picked in TechPark Settings > Branding > Theme (css/techpark_theme.css)
+	import frappe
+
+	bootinfo.techpark_theme = frappe.db.get_single_value("TechPark Settings", "ui_theme") or "Maroon"
 	bootinfo.techpark_expense_approver = can_approve_expenses()
 	if bootinfo.techpark_expense_approver:
 		return

@@ -1,4 +1,4 @@
-# Last edited: 2026-11-27
+# Last edited: 2026-12-10
 app_name = "techpark"
 app_title = "TechPark"
 app_publisher = "SWSPL"
@@ -28,6 +28,8 @@ add_to_apps_screen = [
 
 # include js, css files in header of desk.html
 app_include_js = ["/assets/techpark/js/techpark.js"]
+# 2026-12-10 (client): desk theme; colours picked in TechPark Settings > Branding > Theme
+app_include_css = ["/assets/techpark/css/techpark_theme.css"]
 
 # Expense Approvals menu only for users who can approve (see techpark/boot.py).
 extend_bootinfo = "techpark.boot.extend_bootinfo"

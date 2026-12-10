@@ -1,4 +1,4 @@
-/* Last edited: 2026-12-10 */
+/* Last edited: 2026-12-10 (colours follow the TechPark theme) */
 @import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&display=swap");
 /* TechPark Dashboard page; loaded with the page, no build needed.
    2026-12-10 (client): restyled to the approved design (light banner, pill tabs, tinted cards) - see the end of the file. */
@@ -158,10 +158,10 @@
 .tpd-pill.cyan { background: rgba(8, 145, 178, 0.14); color: #0e7490; }
 
 /* ================================================================ 2026-12-10: approved design */
-#page-techpark-dashboard { background: #F3F0EC; }
+#page-techpark-dashboard { background: var(--tp-bg, #F3F0EC); }
 #page-techpark-dashboard .layout-main-section { background: transparent; border: 0; box-shadow: none; }
 #page-techpark-dashboard .page-head .btn { border-radius: 12px; }
-#page-techpark-dashboard .page-head .btn-primary { background: #8E1B2A; border-color: #8E1B2A; box-shadow: 0 6px 16px rgba(142, 27, 42, 0.3); }
+#page-techpark-dashboard .page-head .btn-primary { background: var(--tp-accent, #8E1B2A); border-color: var(--tp-accent, #8E1B2A); box-shadow: 0 6px 16px rgba(142, 27, 42, 0.3); }
 .tpd { gap: 16px; color: #1C1A1F; padding: 12px 20px 40px; box-sizing: border-box; max-width: 100%; overflow-x: hidden; } /* 2026-12-10: space from the sidebar, smaller (client) */
 .tpd h1, .tpd h2, .tpd .tpd-kcard .v, .tpd .tpd-seg .v, .tpd .tpd-chip b, .tpd .tpd-day .num, .tpd .tpd-kpi .v {
 	font-family: "Space Grotesk", var(--font-stack, Inter, sans-serif); }
@@ -175,29 +175,29 @@
 .tpd-blob.two { right: 220px; bottom: -150px; width: 200px; height: 200px; background: #FDF0D8; }
 .tpd-hero-text { flex: 1 1 380px; position: relative; }
 .tpd-hero-pill { display: inline-flex; border-radius: 99px; padding: 4px 10px; font-size: 11px; font-weight: 700; letter-spacing: .04em;
-	text-transform: uppercase; background: #F7E6E9; color: #8E1B2A; }
+	text-transform: uppercase; background: var(--tp-accent-soft, #F7E6E9); color: var(--tp-accent, #8E1B2A); }
 .tpd-hero h1 { margin: 10px 0 4px; font-size: 26px; font-weight: 700; line-height: 1.1; color: #1C1A1F; }
 .tpd-hero p { margin: 0 0 12px; font-size: 13px; line-height: 1.5; color: #5A5460; }
 .tpd-hero-btns { display: flex; flex-wrap: wrap; gap: 10px; }
-.tpd-btn-solid { border: 0; padding: 7px 14px; border-radius: 10px; font-size: 13px; font-weight: 700; background: #8E1B2A; color: #FFFFFF; }
-.tpd-btn-solid:hover { background: #6B1220; }
+.tpd-btn-solid { border: 0; padding: 7px 14px; border-radius: 10px; font-size: 13px; font-weight: 700; background: var(--tp-accent, #8E1B2A); color: #FFFFFF; }
+.tpd-btn-solid:hover { background: var(--tp-accent-dark, #6B1220); }
 .tpd-btn-line { background: transparent; padding: 7px 14px; border-radius: 10px; font-size: 13px; font-weight: 600; border: 1px solid #E0D9D2; color: #3E3943; }
 .tpd-btn-line:hover { background: #EEE9E3; }
-.tpd-btn-outline { border: 1px solid #8E1B2A; background: #FFFFFF; color: #8E1B2A; padding: 7px 14px; border-radius: 10px; font-size: 13px; font-weight: 600; }
-.tpd-btn-outline:hover { background: #F7E6E9; }
+.tpd-btn-outline { border: 1px solid var(--tp-accent, #8E1B2A); background: #FFFFFF; color: var(--tp-accent, #8E1B2A); padding: 7px 14px; border-radius: 10px; font-size: 13px; font-weight: 600; }
+.tpd-btn-outline:hover { background: var(--tp-accent-soft, #F7E6E9); }
 .tpd-chips { position: relative; display: flex; gap: 12px; flex-wrap: wrap; }
 .tpd-chip { border-radius: 14px; padding: 10px 16px; min-width: 100px; background: #FAF7F4; border: 1px solid #EEE8E2; text-align: left;
 	display: flex; flex-direction: column; transition: transform .18s; }
 .tpd-chip:hover { transform: translateY(-2px); }
 .tpd-chip span { font-size: 12px; font-weight: 500; color: #6B6570; }
-.tpd-chip b { font-size: 24px; font-weight: 700; margin-top: 4px; color: #8E1B2A; line-height: 1.1; }
+.tpd-chip b { font-size: 24px; font-weight: 700; margin-top: 4px; color: var(--tp-accent, #8E1B2A); line-height: 1.1; }
 
 /* pill tabs */
 .tpd-tabs { display: flex; flex-wrap: wrap; gap: 4px; background: #FFFFFF; border-radius: 14px; padding: 4px; box-shadow: 0 1px 2px rgba(0, 0, 0, .05); }
 .tpd-tab { border: 0; flex: 1 1 auto; justify-content: center; padding: 7px 12px; border-radius: 10px; font-size: 13px; font-weight: 600;
 	display: flex; align-items: center; gap: 8px; background: transparent; color: #3E3943; white-space: nowrap; }
 .tpd-tab:hover { background: #EEE9E3; }
-.tpd-tab.active { background: #8E1B2A; color: #FFFFFF; box-shadow: 0 6px 16px rgba(142, 27, 42, .3); }
+.tpd-tab.active { background: var(--tp-accent, #8E1B2A); color: #FFFFFF; box-shadow: 0 6px 16px rgba(142, 27, 42, .3); }
 .tpd-tab-count { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 99px; background: #F3EFEA; color: #3E3943; }
 .tpd-tab-count.alert { background: #FCE6E8; color: #9B1C2C; }
 .tpd-tab.active .tpd-tab-count { background: rgba(255, 255, 255, .25); color: #FFFFFF; }
@@ -231,8 +231,8 @@
 .tpd-card-head .tpd-muted { margin-top: 2px; font-size: 12px; }
 .tpd-panel h4 { font-family: "Space Grotesk", sans-serif; font-size: 15px; font-weight: 700; color: #1C1A1F; }
 .tpd-muted { color: #6B6570; }
-.tpd-link { font-size: 13px; font-weight: 600; color: #8E1B2A; cursor: pointer; text-decoration: none; }
-.tpd-link:hover { color: #6B1220; text-decoration: none; }
+.tpd-link { font-size: 13px; font-weight: 600; color: var(--tp-accent, #8E1B2A); cursor: pointer; text-decoration: none; }
+.tpd-link:hover { color: var(--tp-accent-dark, #6B1220); text-decoration: none; }
 .tpd-section { font-family: "Space Grotesk", sans-serif; }
 
 /* sales pipeline strip */
@@ -289,7 +289,7 @@
 .tpd-member .d { font-size: 12px; color: #6B6570; }
 
 .tpd-hot-empty { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; padding-top: 6px; }
-.tpd-hot-empty .ic { width: 44px; height: 44px; border-radius: 14px; background: #F7E6E9; color: #8E1B2A; display: flex; align-items: center; justify-content: center; }
+.tpd-hot-empty .ic { width: 44px; height: 44px; border-radius: 14px; background: var(--tp-accent-soft, #F7E6E9); color: var(--tp-accent, #8E1B2A); display: flex; align-items: center; justify-content: center; }
 .tpd-hot-empty b { font-size: 15px; }
 .tpd-hot-empty .tpd-muted { font-size: 13px; max-width: 240px; }
 

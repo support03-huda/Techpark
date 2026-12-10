@@ -1,0 +1,26 @@
+/* Last edited: 2026-12-10 */
+/* Copyright (c) 2026, Techpark International
+   2026-12-10 (client): TechPark desk theme. The client wants only the main (primary) buttons in the theme colour;
+   no cream background or other changes ("peeche ki cream hatado... bus button ko maroon kro").
+   The colour is picked in TechPark Settings > Branding > Theme; public/js/techpark.js puts it on <html data-tp-theme>.
+   Light mode only: dark mode and "Frappe Default" keep Frappe's own colours. */
+
+/* ---------------------------------------------------------------- palettes
+   Maroon is the default on <html>, so it shows even before techpark.js has set data-tp-theme */
+html { --tp-accent: #8E1B2A; --tp-accent-dark: #6B1220; --tp-accent-soft: #F7E6E9; --tp-bg: #F3F0EC; }
+html[data-tp-theme="navy"] { --tp-accent: #1F3A6E; --tp-accent-dark: #142850; --tp-accent-soft: #E5ECF7; --tp-bg: #EEF1F6; }
+html[data-tp-theme="teal"] { --tp-accent: #0F6B66; --tp-accent-dark: #0A4F4B; --tp-accent-soft: #DDF1EF; --tp-bg: #EEF4F3; }
+html[data-tp-theme="green"] { --tp-accent: #1E6B3A; --tp-accent-dark: #154D29; --tp-accent-soft: #E1F2E7; --tp-bg: #F0F4EF; }
+
+/* ---------------------------------------------------------------- primary buttons only */
+html[data-theme="light"]:not([data-tp-theme="frappe-default"]) {
+	--btn-primary: var(--tp-accent);
+}
+html[data-theme="light"]:not([data-tp-theme="frappe-default"]) .btn.btn-primary,
+html[data-theme="light"]:not([data-tp-theme="frappe-default"]) .btn.btn-primary:focus {
+	background-color: var(--tp-accent); border-color: var(--tp-accent); color: #FFFFFF;
+}
+html[data-theme="light"]:not([data-tp-theme="frappe-default"]) .btn.btn-primary:hover,
+html[data-theme="light"]:not([data-tp-theme="frappe-default"]) .btn.btn-primary:active {
+	background-color: var(--tp-accent-dark) !important; border-color: var(--tp-accent-dark) !important; color: #FFFFFF !important;
+}
