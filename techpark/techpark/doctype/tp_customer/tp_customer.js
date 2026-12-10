@@ -1,4 +1,4 @@
-// Last edited: 2026-11-27
+// Last edited: 2026-12-10
 // Copyright (c) 2026, Techpark International
 // Plants / Products Info / Commercial / Technical Lead / Visits tabs: summary tiles
 // above editable tables. These and the Contacts table are synced to the real records on
@@ -129,6 +129,11 @@ frappe.ui.form.on("TP Customer", {
 		M.set_contact_options(frm);
 		M.render_plants(frm);
 		techpark.lead_grid_tweaks(frm); // 2026-11-27: Add Row on top, ID opens the lead
+		// 2026-12-10 (client): admins (TechPark Settings > Admin Roles) may change a lead's Stage from this tab too,
+		// as on the Technical Lead form; for others it stays read only (the lead also refuses it)
+		if (frm.fields_dict.technical_leads) {
+			frm.fields_dict.technical_leads.grid.update_docfield_property("stage", "read_only", (frm.doc.__onload || {}).can_unfreeze ? 0 : 1);
+		}
 		if (frm.perm[0]?.write) {
 			frm.add_custom_button(__("Scan Visiting Card"), () => M.upload_card(frm));
 		}

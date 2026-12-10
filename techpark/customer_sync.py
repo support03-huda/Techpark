@@ -1,4 +1,4 @@
-# Last edited: 2026-12-02
+# Last edited: 2026-12-10
 # Copyright (c) 2026, Techpark International
 """Two-way sync between the TP Customer tabs and the real records.
 
@@ -64,8 +64,12 @@ TABLES = {
 		"display": lambda names: _lead_status(names),
 		# 2026-11-26: shown on the tab but never written back to the lead
 		"read_only": ("lead_created_on", "is_frozen"),  # 2026-11-27: Frozen is set with the Freeze button only
+		"only_if_edited": ("stage",),  # 2026-12-10
 		"fields": [
 			"is_frozen",
+			# 2026-12-10 (client): an admin's Stage change on this tab goes to the lead (TP Technical Lead
+			# check_stage_change refuses it for others; an unchanged Stage is not written)
+			"stage",
 			"principal",
 			"lead_created_on",  # 2026-11-26: shown on the tab (read only)
 			"application_master",
@@ -189,6 +193,13 @@ def push_to_records(customer):
 		frappe.flags.tp_customer_sync = False
 
 
+def _saved_row_value(customer, table, row, field):
+	"""2026-12-10: the value a tab row had when the customer was last saved (None for a new row)."""
+	before = customer.get_doc_before_save()
+	old = next((r for r in (before.get(table) or []) if r.name == row.name), None) if before else None
+	return old.get(field) if old else None
+
+
 def _upsert_rows(customer, table, cfg):
 	kept = set()
 	duplicates = []
@@ -198,6 +209,11 @@ def _upsert_rows(customer, table, cfg):
 			duplicates.append(row)
 			continue
 		values = {f: row.get(f) for f in cfg["fields"] if f not in cfg.get("read_only", ())}  # 2026-11-26
+		# 2026-12-10: these go to the record only when edited on the tab (row differs from its last saved copy),
+		# so a Stage a visit changed meanwhile is not put back by an older screen
+		for f in cfg.get("only_if_edited", ()):
+			if not values.get(f) or (row.record and same_value(values.get(f), _saved_row_value(customer, table, row, f))):
+				values.pop(f, None)
 		_check_plant(customer, table, row, values)
 		try:
 			if row.record and frappe.db.exists(cfg["doctype"], row.record):

@@ -1,4 +1,4 @@
-# Last edited: 2026-11-27
+# Last edited: 2026-12-10
 # Copyright (c) 2026, Techpark International
 """2026-11-26: every dropdown is a master (client): the fixed Select lists became small doctypes the client
 can add to, order (Sort Order), switch off (Active) and, for the Development / Sales Status, give a
@@ -79,6 +79,7 @@ MILESTONES = {
 # 2026-11-26: what a Lead Progress does to the lead (set on the TP Lead Progress master; these are the first values)
 LEAD_PROGRESS = {
 	"Regularised": {"moves_to_stage": "Sales"},
+	"Under Development": {"moves_to_stage": "Development"},  # 2026-12-10 (client): back to Development
 	"Evaluation Failed": {"closes_lead": 1},
 	"Lost": {"closes_lead": 1},  # 2026-11-27
 }
