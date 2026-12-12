@@ -1,4 +1,4 @@
-// Last edited: 2026-12-10
+// Last edited: 2026-12-12
 // Copyright (c) 2026, Techpark International
 // Plants / Products Info / Commercial / Technical Lead / Visits tabs: summary tiles
 // above editable tables. These and the Contacts table are synced to the real records on
@@ -133,6 +133,8 @@ frappe.ui.form.on("TP Customer", {
 		// as on the Technical Lead form; for others it stays read only (the lead also refuses it)
 		if (frm.fields_dict.technical_leads) {
 			frm.fields_dict.technical_leads.grid.update_docfield_property("stage", "read_only", (frm.doc.__onload || {}).can_unfreeze ? 0 : 1);
+			// 2026-12-12: table column filters also match the name shown for Product / Application / Category
+			techpark.title_filter && techpark.title_filter(frm.fields_dict.technical_leads.grid);
 		}
 		if (frm.perm[0]?.write) {
 			frm.add_custom_button(__("Scan Visiting Card"), () => M.upload_card(frm));

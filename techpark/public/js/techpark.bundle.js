@@ -1,4 +1,4 @@
-// Last edited: 2026-12-10
+// Last edited: 2026-12-12
 // Copyright (c) 2026, Techpark International
 // Helpers shared by the TechPark forms.
 
@@ -9,6 +9,24 @@
 	const theme = String((frappe.boot && frappe.boot.techpark_theme) || "Maroon").toLowerCase().replace(/\s+/g, "-");
 	document.documentElement.setAttribute("data-tp-theme", theme);
 })();
+
+// 2026-12-12 (client: "filter nahi lag raha"): a child table's column filter compares the stored value, so Link
+// columns that show a title (Product "243", Application "CAP-000016", Category) never matched the name typed.
+// Also match the title shown on screen. Frappe does not export the Grid class, so it is patched from a grid
+// once (techpark.title_filter(grid)); every grid of the desk gets it from then on.
+frappe.provide("techpark");
+techpark.title_filter = function (grid) {
+	const proto = grid && Object.getPrototypeOf(grid);
+	if (!proto || proto.__tp_title_filter || typeof proto.get_data_based_on_fieldtype !== "function") return;
+	const base = proto.get_data_based_on_fieldtype;
+	proto.get_data_based_on_fieldtype = function (df, data, value) {
+		const hit = base.call(this, df, data, value);
+		if (hit || df.fieldtype !== "Link" || !data[df.fieldname] || !df.options) return hit;
+		const title = frappe.utils.get_link_title(df.options, data[df.fieldname]);
+		return title && String(title).toLowerCase().includes(value) ? data : hit;
+	};
+	proto.__tp_title_filter = true;
+};
 
 // 2026-11-27: master values by App Key (renameable); also in public/js/techpark.js
 frappe.provide("techpark");
