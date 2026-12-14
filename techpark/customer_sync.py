@@ -63,8 +63,10 @@ TABLES = {
 		# read-only Stage / Current Status come from the lead (set from its opportunity)
 		"display": lambda names: _lead_status(names),
 		# 2026-11-26: shown on the tab but never written back to the lead
-		"read_only": ("lead_created_on", "is_frozen", "machine_maker"),  # 2026-11-27: Frozen is set with the Freeze button only
-		# 2026-12-14: M/C Maker is a multiple select on the lead: the tab shows its names, it is picked on the lead
+		"read_only": ("lead_created_on", "is_frozen"),  # 2026-11-27: Frozen is set with the Freeze button only
+		# 2026-12-14 (client): M/C Maker is a multiple select on the lead; the tab keeps its names as text, one per
+		# line (picked with pills on the tab), and they go to the lead's M/C Maker table
+		"multi": {"machine_maker": ("machine_makers", "machine_maker")},
 		"only_if_edited": ("stage",),  # 2026-12-10
 		"fields": [
 			"is_frozen",
@@ -215,6 +217,11 @@ def _upsert_rows(customer, table, cfg):
 		for f in cfg.get("only_if_edited", ()):
 			if not values.get(f) or (row.record and same_value(values.get(f), _saved_row_value(customer, table, row, f))):
 				values.pop(f, None)
+		# 2026-12-14: a multiple select kept as text on the tab (one name per line) is written as the record's table
+		multi = {}
+		for text_f, (table_f, link_f) in cfg.get("multi", {}).items():
+			if text_f in values:
+				multi[text_f] = (table_f, link_f, values.pop(text_f))
 		_check_plant(customer, table, row, values)
 		try:
 			if row.record and frappe.db.exists(cfg["doctype"], row.record):
@@ -222,6 +229,9 @@ def _upsert_rows(customer, table, cfg):
 				if record.customer != customer.name:
 					frappe.throw(_("{0} belongs to another customer.").format(row.record))
 				changed = {f: v for f, v in values.items() if not same_value(record.get(f), v)}  # 2026-12-02
+				for text_f, (table_f, link_f, text) in multi.items():  # 2026-12-14: only when the names changed
+					if not same_value(record.get(text_f), text):
+						changed[table_f] = _multi_rows(text, link_f)
 				# 2026-12-02: a frozen lead is never saved from the tab (its row is read only on the screen);
 				# saving it threw "frozen" and the whole customer, with the new rows, was not saved
 				if changed and not record.get("is_frozen"):
@@ -235,7 +245,8 @@ def _upsert_rows(customer, table, cfg):
 					record.update(changed)
 					record.save()
 			else:
-				record = frappe.get_doc({"doctype": cfg["doctype"], "customer": customer.name, **values}).insert()
+				tables = {t: _multi_rows(text, link_f) for t, link_f, text in multi.values()}  # 2026-12-14
+				record = frappe.get_doc({"doctype": cfg["doctype"], "customer": customer.name, **values, **tables}).insert()
 				row.record = record.name
 				row.db_set("record", record.name, update_modified=False)
 
@@ -250,6 +261,12 @@ def _upsert_rows(customer, table, cfg):
 		customer.remove(row)
 		frappe.db.delete(cfg["child"], {"name": row.name})
 	return kept
+
+
+def _multi_rows(text, link_field):
+	"""2026-12-14: rows of a multiple select from its text, one name per line."""
+	names = dict.fromkeys(n.strip() for n in cstr(text).split("\n") if n.strip())
+	return [{link_field: n} for n in names]
 
 
 def _delete_removed_rows(before, table, kept):

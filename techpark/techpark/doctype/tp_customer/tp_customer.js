@@ -1,4 +1,4 @@
-// Last edited: 2026-12-12
+// Last edited: 2026-12-14
 // Copyright (c) 2026, Techpark International
 // Plants / Products Info / Commercial / Technical Lead / Visits tabs: summary tiles
 // above editable tables. These and the Contacts table are synced to the real records on
@@ -213,7 +213,34 @@ techpark.lead_defaults = function (doctype, name) {
 	if (Object.keys(values).length) frappe.model.set_value(doctype, name, values);
 };
 
+// 2026-12-14 (client): M/C Maker is a multiple select on the lead. On this tab it is kept as text, one name per line;
+// the lead's edit box shows it as pills picked from the M/C Maker master (customer_sync writes it to the lead).
+techpark.mc_maker_pills = (frm, cdt, cdn) => {
+	const form = (frm.fields_dict.technical_leads.grid.grid_rows_by_docname[cdn] || {}).grid_form;
+	const field = form && form.fields_dict && form.fields_dict.machine_maker;
+	if (!field || !field.$input || field.disp_status !== "Write" || field.$wrapper.find(".tp-mc-pills").length) return;
+	const row = locals[cdt][cdn];
+	const names = (v) => (v || "").split("\n").map((n) => n.trim()).filter(Boolean);
+	field.$input.hide();
+	const holder = $("<div class=\"tp-mc-pills\"></div>").insertAfter(field.$input);
+	const pick = frappe.ui.form.make_control({
+		parent: holder,
+		df: {
+			fieldtype: "MultiSelectPills",
+			fieldname: "tp_mc_pick",
+			get_data: (txt) => frappe.db.get_link_options("TP Machine Maker", txt, { is_active: 1 }),
+			onchange() {
+				const v = (pick.get_value() || []).join("\n");
+				if (v !== (row.machine_maker || "")) frappe.model.set_value(cdt, cdn, "machine_maker", v);
+			},
+		},
+		render_input: true,
+	});
+	pick.set_value(names(row.machine_maker));
+};
+
 frappe.ui.form.on("TP Customer Technical Lead", {
+	form_render: (frm, cdt, cdn) => techpark.mc_maker_pills(frm, cdt, cdn), // 2026-12-14
 	principal(frm, cdt, cdn) {
 		frappe.model.set_value(cdt, cdn, "supplier_product_category", "");
 	},

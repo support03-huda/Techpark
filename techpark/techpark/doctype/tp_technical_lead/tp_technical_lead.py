@@ -64,8 +64,9 @@ class TPTechnicalLead(Document):
 		self.check_frozen()  # 2026-11-26
 		self.check_stage_change()  # 2026-12-10
 		self.set_progress_effect()  # 2026-11-26
-		# 2026-12-14 (client): M/C Maker is a multiple select; the names are also kept as text (customer tab, print)
-		self.machine_maker = ", ".join(dict.fromkeys(r.machine_maker for r in self.get("machine_makers") or [] if r.machine_maker))
+		# 2026-12-14 (client): M/C Maker is a multiple select; the names are also kept as text, one per line
+		# (customer tab, where they are picked too, and print; a maker name may itself hold commas)
+		self.machine_maker = "\n".join(dict.fromkeys(r.machine_maker for r in self.get("machine_makers") or [] if r.machine_maker))
 		if self.application_master:
 			# Common application list: the name (and defaults) come from the master
 			master = frappe.db.get_value(
