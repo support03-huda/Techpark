@@ -1,4 +1,4 @@
-# Last edited: 2026-11-30
+# Last edited: 2026-12-15
 # Copyright (c) 2026, Techpark International
 """2026-11-30 (client: "make it attractive"): the look of the daily report email. Plain Python (no Frappe), email-safe
 inline styles and tables (Gmail / Outlook). daily_report.py passes the data; colours of stages / statuses come from
@@ -155,9 +155,13 @@ def render(d, _=lambda s: s):
 	        f"padding:8px 12px;font-size:12px'>{e(d['demo'])}</div></td></tr>") if d.get("demo") else ""
 	logo = (f"<img src='{e(d['logo'])}' alt='' style='height:44px;width:44px;border-radius:10px;background:#fff;padding:4px;vertical-align:middle'>"
 	        if d.get("logo") else "")
+	# 2026-12-15 (client): every daily report starts with the greeting (TechPark Settings > Daily Report > Greeting)
+	greeting = (f"<tr><td style='padding:22px 26px 18px;font-size:20px;font-weight:700;color:{INK};background:#fff'>{e(d['greeting'])}</td></tr>"
+	            if d.get("greeting") else "")
 	return f"""<!doctype html><html><body style="margin:0;padding:0;background:#f1f3f6;{FONT}">
 <table width="100%" cellpadding="0" cellspacing="0" style="background:#f1f3f6;padding:20px 10px"><tr><td align="center">
 <table width="100%" cellpadding="0" cellspacing="0" style="max-width:1200px;width:100%;background:#f8f9fb;border-radius:16px;overflow:hidden;border:1px solid {LINE}">
+{greeting}
 <tr><td style="background:{BRAND};background-image:linear-gradient(135deg,{BRAND} 0%,#5c1218 100%);padding:24px 26px;color:#fff">
  <table width="100%" cellpadding="0" cellspacing="0"><tr>
   <td>{logo}<span style="font-size:13px;letter-spacing:1.5px;text-transform:uppercase;opacity:.85;vertical-align:middle;margin-left:10px">{e(d['company'])}</span></td>

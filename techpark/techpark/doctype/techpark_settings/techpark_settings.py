@@ -1,4 +1,4 @@
-# Last edited: 2026-11-27
+# Last edited: 2026-12-15
 # Copyright (c) 2026, Techpark International
 """TechPark Settings — reminder limits and the edit lock for salespeople."""
 
@@ -28,8 +28,9 @@ DEFAULTS = {
 	# 2026-11-30: daily report email to the admins (on, at 08:00)
 	"daily_report": 1,
 	"daily_report_hour": 8,
+	"daily_report_greeting": "Good morning, have a nice day!",  # 2026-12-15 (client): first line of the daily report email
 }
-TEXT_FIELDS = ("home_page", "email_sender_name", "email_from", "distributor_code")  # 2026-11-26: not numbers
+TEXT_FIELDS = ("home_page", "email_sender_name", "email_from", "distributor_code", "daily_report_greeting")  # 2026-11-26: not numbers (2026-12-15: + greeting)
 DAY_FIELDS = ("follow_up_escalation_days", "prospect_cold_days", "not_visited_days", "lock_days", "stale_prospect_days")
 ALWAYS_ON = ("lock_days", "stale_prospect_days")  # 2026-11-26: not hidden with the reminders
 

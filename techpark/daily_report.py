@@ -1,4 +1,4 @@
-# Last edited: 2026-11-30
+# Last edited: 2026-12-15
 # Copyright (c) 2026, Techpark International
 """2026-11-30 (client): a daily email to the admins about the day before — visits (DVR), leads, the dashboard
 numbers, every salesperson's progress and the follow-ups.
@@ -176,6 +176,7 @@ def build(day=None):
 		"progress_moved": len(moved),
 		"missed": fu(missed),
 		"due_next": fu(due_next),
+		"greeting": get_setting("daily_report_greeting"),  # 2026-12-15 (client): opens the email (TechPark Settings > Daily Report > Greeting)
 		"dashboard_url": frappe.utils.get_url("/desk/techpark-dashboard"),
 		"settings_url": frappe.utils.get_url("/app/techpark-settings"),
 	}
