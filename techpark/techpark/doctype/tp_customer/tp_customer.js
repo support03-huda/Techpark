@@ -139,6 +139,17 @@ frappe.ui.form.on("TP Customer", {
 		if (frm.perm[0]?.write) {
 			frm.add_custom_button(__("Scan Visiting Card"), () => M.upload_card(frm));
 		}
+		// 2026-12-12 (client): this customer's Technical Leads in Excel (filled with its leads) and back
+		if (!frm.is_new() && techpark.lead_excel) {
+			frm.add_custom_button(__("Download Technical Leads"), () => techpark.lead_excel.download(frm.doc.name), __("Excel"));
+			if (frm.perm[0]?.write && frappe.model.can_create("TP Technical Lead")) {
+				frm.add_custom_button(
+					__("Import Technical Leads"),
+					() => (frm.is_dirty() ? frappe.msgprint(__("Save the customer first.")) : techpark.lead_excel.upload(frm.doc.name, () => frm.reload_doc())),
+					__("Excel")
+				);
+			}
+		}
 		// 2026-11-26: the Technical Lead rows as saved (asked on save when a change reaches their visits)
 		frm._lead_rows = {};
 		if (techpark.lead_snapshot) {

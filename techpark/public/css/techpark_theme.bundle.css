@@ -1,4 +1,4 @@
-/* Last edited: 2026-12-10 */
+/* Last edited: 2026-12-12 */
 /* Copyright (c) 2026, Techpark International
    2026-12-10 (client): TechPark desk theme. The client wants only the main (primary) buttons in the theme colour;
    no cream background or other changes ("peeche ki cream hatado... bus button ko maroon kro").
@@ -23,4 +23,10 @@ html[data-theme="light"]:not([data-tp-theme="frappe-default"]) .btn.btn-primary:
 html[data-theme="light"]:not([data-tp-theme="frappe-default"]) .btn.btn-primary:hover,
 html[data-theme="light"]:not([data-tp-theme="frappe-default"]) .btn.btn-primary:active {
 	background-color: var(--tp-accent-dark) !important; border-color: var(--tp-accent-dark) !important; color: #FFFFFF !important;
+}
+
+/* 2026-12-12: newer Frappe (live) draws Save and other main buttons as <button class="es-button" data-variant="solid">,
+   coloured by its --bt-solid-* variables, not .btn-primary; those get the theme colour too */
+html[data-theme="light"]:not([data-tp-theme="frappe-default"]) .es-button[data-variant="solid"] {
+	--bt-solid-bg: var(--tp-accent); --bt-solid-bg-hover: var(--tp-accent-dark); --bt-solid-bg-active: var(--tp-accent-dark); --bt-solid-fg: #FFFFFF;
 }

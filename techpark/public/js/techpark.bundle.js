@@ -1,4 +1,4 @@
-// Last edited: 2026-12-12
+// Last edited: 2026-12-14
 // Copyright (c) 2026, Techpark International
 // Helpers shared by the TechPark forms.
 
@@ -26,6 +26,117 @@ techpark.title_filter = function (grid) {
 		return title && String(title).toLowerCase().includes(value) ? data : hit;
 	};
 	proto.__tp_title_filter = true;
+};
+
+// 2026-12-12 (client): Technical Leads through Excel (techpark/lead_excel.py): download the template (from a
+// customer: filled with its leads), fill it, read it back in. Used by the Technical Lead list and the customer form.
+// 2026-12-14 (client): reading in is two steps: check_import lists the values not in their masters and the person
+// picks Create new / Skip for each; then import_leads makes only the new leads and a summary shows what was skipped.
+techpark.lead_excel = {
+	download(customer) {
+		const args = customer ? `?customer=${encodeURIComponent(customer)}` : "";
+		window.open(`/api/method/techpark.lead_excel.download_template${args}`);
+	},
+	upload(customer, after) {
+		new frappe.ui.FileUploader({
+			restrictions: { allowed_file_types: [".xlsx"] },
+			allow_multiple: false,
+			on_success: (file) => {
+				const args = { file_url: file.file_url, customer: customer || null };
+				frappe
+					.call({ method: "techpark.lead_excel.check_import", args, freeze: true, freeze_message: __("Checking the file...") })
+					.then(({ message: c }) => {
+						const run = (decisions) => techpark.lead_excel.run(args, decisions, after);
+						if ((c.missing || []).length) techpark.lead_excel.ask(c, run);
+						else run({});
+					});
+			},
+		});
+	},
+	run(args, decisions, after) {
+		frappe
+			.call({
+				method: "techpark.lead_excel.import_leads",
+				args: { ...args, decisions },
+				freeze: true,
+				freeze_message: __("Reading the Technical Leads..."),
+			})
+			.then(({ message: r }) => {
+				techpark.lead_excel.show_result(r);
+				after && after(r);
+			});
+	},
+	// 2026-12-14: one line per value not in its master: Create new / Skip (Skip only when it cannot be made here)
+	ask(c, run) {
+		const esc = frappe.utils.escape_html;
+		const rows = c.missing
+			.map(
+				(m, i) => `<tr>
+					<td>${esc(m.label)}</td>
+					<td><b>${esc(m.value)}</b></td>
+					<td class="text-muted">${m.rows.join(", ")}</td>
+					<td>${
+						m.can_create
+							? `<select class="form-control input-xs tp-xl-choice" data-i="${i}">
+								<option value="create">${__("Create new")}</option>
+								<option value="skip">${__("Skip")}</option></select>`
+							: `<span class="indicator-pill gray">${__("Skip")}</span>
+								<div class="text-muted small">${esc(__("Cannot create here: {0}", [m.reason]))}</div>`
+					}</td></tr>`
+			)
+			.join("");
+		const d = new frappe.ui.Dialog({
+			title: __("Not in the masters"),
+			size: "large",
+			fields: [{ fieldtype: "HTML", fieldname: "list" }],
+			primary_action_label: __("Import"),
+			primary_action() {
+				const decisions = {};
+				c.missing.forEach((m) => (decisions[m.key] = "skip"));
+				d.$wrapper.find(".tp-xl-choice").each((_i, el) => (decisions[c.missing[el.dataset.i].key] = el.value));
+				d.hide();
+				run(decisions);
+			},
+			secondary_action_label: __("Cancel"),
+			secondary_action: () => d.hide(),
+		});
+		d.fields_dict.list.$wrapper.html(`
+			<p>${__("{0} rows in the file, {1} already in the system (will be skipped).", [c.rows, c.existing])}</p>
+			<p>${__("These values are not in the masters. Create new adds them to the master; Skip leaves out the rows that use them.")}</p>
+			<div class="btn-group btn-group-xs" style="margin-bottom:8px">
+				<button class="btn btn-default btn-xs tp-xl-all" data-v="create">${__("Create all")}</button>
+				<button class="btn btn-default btn-xs tp-xl-all" data-v="skip">${__("Skip all")}</button>
+			</div>
+			<table class="table table-bordered table-sm">
+				<thead><tr><th>${__("Column")}</th><th>${__("Value")}</th><th>${__("Rows")}</th><th style="width:200px">${__("Action")}</th></tr></thead>
+				<tbody>${rows}</tbody>
+			</table>`);
+		d.$wrapper.find(".tp-xl-all").on("click", (e) => d.$wrapper.find(".tp-xl-choice").val(e.currentTarget.dataset.v));
+		d.show();
+	},
+	// 2026-12-14: summary: how many imported, how many skipped, and which rows were skipped and why
+	show_result(r) {
+		const esc = frappe.utils.escape_html;
+		const link = (n) => `<a href="/desk/tp-technical-lead/${encodeURIComponent(n)}">${esc(n)}</a>`;
+		const created = r.created || [];
+		const skipped = r.skipped || [];
+		const table = skipped.length
+			? `<table class="table table-bordered table-sm" style="margin-top:10px">
+				<thead><tr><th style="width:70px">${__("Row")}</th><th>${__("Why skipped")}</th></tr></thead>
+				<tbody>${skipped
+					.map((s) => `<tr><td>${s.row}</td><td>${esc(s.reason)}${s.lead ? ": " + link(s.lead) : ""}</td></tr>`)
+					.join("")}</tbody></table>`
+			: "";
+		frappe.msgprint({
+			title: __("Technical Leads from Excel"),
+			indicator: created.length ? "green" : "orange",
+			message:
+				`<div style="margin-bottom:6px"><span class="indicator-pill green">${__("Imported")}: ${created.length}</span> ${created.map(link).join(", ")}</div>` +
+				`<div><span class="indicator-pill gray">${__("Skipped")}: ${skipped.length}</span></div>` +
+				table,
+			wide: true,
+		});
+	},
 };
 
 // 2026-11-27: master values by App Key (renameable); also in public/js/techpark.js
