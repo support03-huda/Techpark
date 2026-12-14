@@ -1,4 +1,4 @@
-# Last edited: 2026-12-10
+# Last edited: 2026-12-14
 # Copyright (c) 2026, Techpark International
 """2026-11-26: every dropdown is a master (client): the fixed Select lists became small doctypes the client
 can add to, order (Sort Order), switch off (Active) and, for the Development / Sales Status, give a
@@ -139,8 +139,7 @@ FIELDS = (
 	("DVR Principal", "stage", "TP Stage"),
 	("TP Opportunity", "stage", "TP Stage"),
 	("TP Opportunity Log", "stage", "TP Stage"),
-	("TP Technical Lead", "machine_maker", "TP Machine Maker"),
-	("TP Customer Technical Lead", "machine_maker", "TP Machine Maker"),
+	# 2026-12-14: Technical Lead M/C Maker is now a multiple select (TP Lead Machine Maker), its text is not a master value
 	("TP Technical Lead", "distribution_channel", "TP Distribution Channel"),
 	("TP Customer Technical Lead", "distribution_channel", "TP Distribution Channel"),
 	("TP Customer Visit", "lead_status", "TP Lead Status"),

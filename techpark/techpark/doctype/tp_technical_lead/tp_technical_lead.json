@@ -56,6 +56,7 @@
   "share_other",
   "other_competitors",
   "section_machine",
+  "machine_makers",
   "machine_maker",
   "machine_quantity",
   "wheel_speed",
@@ -391,11 +392,17 @@
    "label": "Machine & Wheel Size"
   },
   {
-   "fieldname": "machine_maker",
-   "fieldtype": "Link",
+   "fieldname": "machine_makers",
+   "fieldtype": "Table MultiSelect",
    "label": "M/C Maker",
-   "options": "TP Machine Maker",
-   "link_filters": "[[\"TP Machine Maker\",\"is_active\",\"=\",1]]"
+   "options": "TP Lead Machine Maker"
+  },
+  {
+   "fieldname": "machine_maker",
+   "fieldtype": "Small Text",
+   "label": "M/C Makers (Text)",
+   "hidden": 1,
+   "read_only": 1
   },
   {
    "fieldname": "machine_quantity",
@@ -460,7 +467,7 @@
   }
  ],
  "links": [],
- "modified": "2026-11-28 10:00:00.000000",
+ "modified": "2026-12-14 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "TechPark",
  "name": "TP Technical Lead",

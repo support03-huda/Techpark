@@ -1,4 +1,4 @@
-# Last edited: 2026-12-10
+# Last edited: 2026-12-14
 # Copyright (c) 2026, Techpark International
 """Two-way sync between the TP Customer tabs and the real records.
 
@@ -63,7 +63,8 @@ TABLES = {
 		# read-only Stage / Current Status come from the lead (set from its opportunity)
 		"display": lambda names: _lead_status(names),
 		# 2026-11-26: shown on the tab but never written back to the lead
-		"read_only": ("lead_created_on", "is_frozen"),  # 2026-11-27: Frozen is set with the Freeze button only
+		"read_only": ("lead_created_on", "is_frozen", "machine_maker"),  # 2026-11-27: Frozen is set with the Freeze button only
+		# 2026-12-14: M/C Maker is a multiple select on the lead: the tab shows its names, it is picked on the lead
 		"only_if_edited": ("stage",),  # 2026-12-10
 		"fields": [
 			"is_frozen",

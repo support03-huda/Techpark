@@ -12,7 +12,8 @@ The salesperson fills the leads in an Excel file and the app reads them in:
   principal + application + product + line) is skipped, so the same file can be read in again and only the
   missing leads are made. A value marked Create new is made in its master (filled from the row: principal,
   product ...); a row with a value marked Skip is skipped. Links may be typed as the name shown on screen
-  (Noritake, Vit Conv) or as the code. Every row is checked like the form (permissions, duplicates, frozen
+  (Noritake, Vit Conv) or as the code; a multiple select (M/C Maker) takes several values separated by commas
+  (2026-12-14). Every row is checked like the form (permissions, duplicates, frozen
   leads). Returns a summary: imported, and every skipped row with the reason.
 """
 
@@ -36,12 +37,26 @@ def _columns():
 	"""Fields of the Technical Lead form that a person fills in, in form order."""
 	out = []
 	for df in frappe.get_meta(DOCTYPE).fields:
-		if df.fieldtype in LAYOUT or df.fieldtype in ("Check", "Table", "Table MultiSelect", "Attach", "Attach Image"):
+		# 2026-12-14: a multiple select (M/C Maker) is a column too: its values separated by commas
+		if df.fieldtype in LAYOUT or df.fieldtype in ("Check", "Table", "Attach", "Attach Image"):
 			continue
 		if df.hidden or df.read_only:
 			continue
 		out.append(df)
 	return out
+
+
+def _multi_link(df):
+	"""2026-12-14: for a multiple select, (link field of its rows, master), else (None, None)."""
+	if df.fieldtype != "Table MultiSelect":
+		return None, None
+	link = next((f for f in frappe.get_meta(df.options).fields if f.fieldtype == "Link"), None)
+	return (link.fieldname, link.options) if link else (None, None)
+
+
+def _master_of(df):
+	"""2026-12-14: the master a column picks from (a Link, or the rows of a multiple select)."""
+	return df.options if df.fieldtype == "Link" else _multi_link(df)[1]
 
 
 def _title_field(doctype):
@@ -95,21 +110,27 @@ def download_template(customer=None):
 
 	if customer:
 		frappe.has_permission("TP Customer", "read", doc=customer, throw=True)
-		fields = ["name"] + [df.fieldname for df in columns]
+		fields = ["name"] + [df.fieldname for df in columns if df.fieldtype != "Table MultiSelect"]
 		for lead in frappe.get_list(DOCTYPE, filters={"customer": customer}, fields=fields, order_by="creation asc", limit_page_length=0):
 			row = [lead.name]
 			for df in columns:
 				value = lead.get(df.fieldname)
-				row.append(_shown(df.options, value) if df.fieldtype == "Link" else value)
+				if df.fieldtype == "Table MultiSelect":  # 2026-12-14: its names, comma separated
+					link, master = _multi_link(df)
+					picked = frappe.get_all(df.options, filters={"parent": lead.name, "parentfield": df.fieldname}, pluck=link, order_by="idx asc") if link else []
+					value = ", ".join(_shown(master, v) for v in picked if v)
+				elif df.fieldtype == "Link":
+					value = _shown(df.options, value)
+				row.append(value)
 			ws.append(row)
 
 	# drop-downs: masters from the Lists sheet; a value typed that is not in the list is asked about on import (2026-12-14)
 	last_row = 1000
 	list_col = 0
 	for i, df in enumerate(columns, start=2):
-		if df.fieldtype != "Link":
+		if not _master_of(df):
 			continue
-		values = _list_values(df.options)
+		values = _list_values(_master_of(df))
 		if not values:
 			continue
 		list_col += 1
@@ -260,6 +281,26 @@ def _row_values(columns, cells, decisions=None, missing=None):
 	for df in sorted(columns, key=lambda d: rank.get(d.fieldname, 9)):
 		v = _value(df, cells.get(df.fieldname))
 		if v is None:
+			continue
+		if df.fieldtype == "Table MultiSelect":
+			# 2026-12-14: several values separated by commas, each looked up (or asked about) like a link
+			link, master = _multi_link(df)
+			picked = []
+			# a master value may itself hold commas ("JTEKT, Junker,Landis"): the whole cell is tried first
+			texts = [v] if _find(master, v) else [t.strip() for t in cstr(v).split(",") if t.strip()]
+			for text in dict.fromkeys(texts):
+				found = _find(master, text)
+				if not found:
+					key = _key(df.fieldname, text)
+					if missing is not None:
+						missing.setdefault(key, {"key": key, "fieldname": df.fieldname, "label": _(df.label), "doctype": master, "value": text, "rows": []})
+						continue
+					if (decisions or {}).get(key) != "create":
+						raise SkipRow(_("{0} {1} is not in the master").format(_(df.label), frappe.bold(text)))
+					found = _create(master, text, values)
+				picked.append({link: found})
+			if picked:
+				values[df.fieldname] = picked
 			continue
 		if df.fieldtype != "Link":
 			values[df.fieldname] = v
