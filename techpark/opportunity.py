@@ -1,4 +1,4 @@
-# Last edited: 2026-11-27
+# Last edited: 2026-12-17
 # Copyright (c) 2026, Techpark International
 """Developments / opportunities from the visits.
 
@@ -20,6 +20,9 @@ def sync_visit(dvr):
 		if row.opportunity != name:
 			row.db_set("opportunity", name, update_modified=False)
 		refresh_opportunity(name)
+	from techpark.opportunity_files import copy_visit_files  # 2026-12-17: the visit's attachments (email PDFs)
+
+	copy_visit_files(dvr.name)  # 2026-12-17: also on its opportunities (lines are linked now)
 
 
 def find_or_make(dvr, row):

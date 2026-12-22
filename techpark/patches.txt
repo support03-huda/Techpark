@@ -81,3 +81,4 @@ techpark.patches.under_development_moves_to_development
 techpark.patches.lead_machine_makers_multi
 techpark.patches.lead_machine_maker_text_lines
 techpark.patches.renumber_technical_leads
+techpark.patches.notion_columns_and_visit_files

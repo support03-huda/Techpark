@@ -1,4 +1,4 @@
-// Last edited: 2026-11-06
+// Last edited: 2026-12-17
 // Copyright (c) 2026, Techpark International
 // Opportunity: open its visits, or add a visit for this application line.
 
@@ -19,5 +19,22 @@ frappe.ui.form.on("TP Opportunity", {
 			};
 			frappe.new_doc("Daily Visit Report", { customer: frm.doc.customer });
 		});
+		// 2026-12-17 (client): once sent, only the link to the Notion page is shown
+		if (frm.doc.notion_page_url) {
+			frm.add_custom_button(__("Open in Notion"), () => window.open(frm.doc.notion_page_url, "_blank")); // 2026-12-17: open the page
+		} else if ((frm.doc.__onload || {}).notion_ready) {
+			// 2026-12-17 (client): at "Sent to Principal": create the page in the principal's Notion (once)
+			const btn = frm.add_custom_button(__("Send to Notion"), () =>
+				frappe.confirm(__("Send this opportunity with its attached emails to {0}'s Notion? It can be sent only once.", [frm.doc.principal]), () =>
+					frappe
+						.call({ method: "techpark.notion.send_to_notion", args: { name: frm.doc.name }, freeze: true, freeze_message: __("Sending to Notion...") }) // 2026-12-17: server push
+						.then((r) => {
+							frm.reload_doc(); // 2026-12-17: hides the button, shows the link
+							frappe.msgprint({ title: __("Sent to Notion"), indicator: "green", message: `<a href="${encodeURI(r.message || "")}" target="_blank">${__("Open in Notion")}</a>` }); // 2026-12-17
+						})
+				)
+			);
+			btn.addClass("btn-primary"); // 2026-12-17: main action of the form
+		}
 	},
 });

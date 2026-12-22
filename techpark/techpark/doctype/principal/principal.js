@@ -1,4 +1,4 @@
-// Last edited: 2026-11-22
+// Last edited: 2026-12-17
 // Copyright (c) 2026, Techpark International
 // 2026-11-22: check the Notion connection of a principal
 frappe.ui.form.on("Principal", {
@@ -24,7 +24,8 @@ frappe.ui.form.on("Principal", {
 				frappe.msgprint({
 					title: __("Notion connected"),
 					indicator: "green",
-					message: `<p>${__("Filled by TechPark")}: <b>${(m.filled || []).map(esc).join(", ") || "-"}</b></p><p class="text-muted small">${__("All columns")}: ${(m.columns || []).map(esc).join(", ")}</p>`,
+					// 2026-12-17: + Notion Columns rows whose column is not in the Notion table
+					message: `<p>${__("Filled by TechPark")}: <b>${(m.filled || []).map(esc).join(", ") || "-"}</b></p>${(m.missing || []).length ? `<p class="text-danger">${__("Not in Notion")}: ${m.missing.map(esc).join(", ")}</p>` : ""}<p class="text-muted small">${__("All columns")}: ${(m.columns || []).map(esc).join(", ")}</p>`,
 				});
 			})
 		);

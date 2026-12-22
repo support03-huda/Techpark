@@ -1,0 +1,50 @@
+{
+ "actions": [],
+ "allow_rename": 0,
+ "autoname": "hash",
+ "creation": "2026-12-17 12:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "notion_column",
+  "source",
+  "fixed_value"
+ ],
+ "fields": [
+  {
+   "fieldname": "notion_column",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Notion Column",
+   "reqd": 1
+  },
+  {
+   "fieldname": "source",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "TechPark Value",
+   "options": "Opportunity Name\nImportance\nFirst Visit Date\nEmail Text\nVisit Notes\nProduct Classification\nGrinding Method\nApplication\nNext Action\nEnd User\nAttached Files\nNotion Person\nFixed Text",
+   "reqd": 1
+  },
+  {
+   "fieldname": "fixed_value",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Fixed Value",
+   "mandatory_depends_on": "eval:[\"Fixed Text\",\"Notion Person\"].includes(doc.source)"
+  }
+ ],
+ "istable": 1,
+ "links": [],
+ "modified": "2026-12-17 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "TechPark",
+ "name": "TP Notion Column",
+ "naming_rule": "Random",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

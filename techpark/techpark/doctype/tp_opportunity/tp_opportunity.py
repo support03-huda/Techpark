@@ -1,4 +1,4 @@
-# Last edited: 2026-11-26
+# Last edited: 2026-12-17
 # Copyright (c) 2026, Techpark International
 """One development / opportunity: a customer's application line with a principal (and product category /
 wheel spec), followed from introduction to regularisation. Its status comes from the visits
@@ -11,6 +11,12 @@ from frappe.utils import cstr
 
 
 class TPOpportunity(Document):
+	def onload(self):
+		"""2026-12-17: the form shows "Send to Notion" when the line may go to its principal's Notion."""
+		from techpark.notion import can_send  # 2026-12-17: Notion rules
+
+		self.set_onload("notion_ready", can_send(self))  # 2026-12-17: read by tp_opportunity.js
+
 	def validate(self):
 		for field in ("application", "spec", "size"):
 			self.set(field, (self.get(field) or "").strip() or None)

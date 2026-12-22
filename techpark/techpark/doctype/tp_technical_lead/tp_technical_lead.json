@@ -466,8 +466,17 @@
    "label": "Remarks"
   }
  ],
- "links": [],
- "modified": "2026-12-14 12:00:00.000000",
+ "links": [
+  {
+   "group": "Visits",
+   "is_child_table": 1,
+   "link_doctype": "Daily Visit Report",
+   "link_fieldname": "technical_lead",
+   "parent_doctype": "Daily Visit Report",
+   "table_fieldname": "principals"
+  }
+ ],
+ "modified": "2026-12-22 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "TechPark",
  "name": "TP Technical Lead",

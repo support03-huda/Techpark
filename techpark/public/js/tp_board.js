@@ -1,4 +1,4 @@
-// Last edited: 2026-11-27
+// Last edited: 2026-12-22
 // Copyright (c) 2026, Techpark International
 // Shared by the Development Board and the Sales Board pages (included by their page scripts).
 // Every application line (TP Opportunity) of that stage under its customer, with its status on the
@@ -237,7 +237,7 @@ class TPBoard {
 			</div>
 			<div>
 				<div class="sub">${r.last_visit ? __("Last visit") + "<br>" + frappe.datetime.str_to_user(r.last_visit) : ""}</div>
-				<div class="sub">${__("{0} visit(s)", [r.visits || 0])}</div>
+				<div class="sub"><a data-act="visits" style="cursor:pointer" title="${__("Show all visits")}">${__("{0} visit(s)", [r.visits || 0])}</a></div><!-- 2026-12-22 (client): opens all visits of the line -->
 			</div>
 			<div style="text-align:right">
 				<div class="sub" style="margin-bottom:6px">${this.esc([r.sales_person_name, r.joint_with].filter(Boolean).join(" / "))}</div>
@@ -248,6 +248,8 @@ class TPBoard {
 			// 2026-11-27: the Technical Lead ID opens the lead
 			const lead = $(e.target).closest("[data-lead]").attr("data-lead");
 			if (lead) return frappe.set_route("Form", "TP Technical Lead", lead);
+			// 2026-12-22 (client): "N visit(s)" lists every visit (DVR) of this line, not only the latest
+			if ($(e.target).closest("[data-act=visits]").length) return frappe.set_route("List", "Daily Visit Report", { opportunity: r.name });
 			if ($(e.target).closest("[data-act=visit]").length) {
 				// Picked up by the visit form on load (daily_visit_report.js)
 				techpark.new_visit_row = {

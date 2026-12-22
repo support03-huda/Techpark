@@ -1,4 +1,4 @@
-# Last edited: 2026-12-10
+# Last edited: 2026-12-17
 app_name = "techpark"
 app_title = "TechPark"
 app_publisher = "SWSPL"
@@ -220,6 +220,7 @@ doc_events = {
 		"on_cancel": "techpark.customer_sync.on_record_change",
 		"on_update_after_submit": "techpark.customer_sync.on_record_change",
 	},
+	"File": {"after_insert": "techpark.opportunity_files.on_file_insert"},  # 2026-12-17: a visit's attachment also goes to its opportunities
 }
 
 # Scheduled Tasks

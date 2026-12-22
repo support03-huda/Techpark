@@ -15,7 +15,9 @@
   "notion_enabled",
   "notion_database_id",
   "notion_token",
-  "notion_trigger_status"
+  "notion_trigger_status",
+  "notion_auto_send",
+  "notion_columns"
  ],
  "fields": [
   {
@@ -80,6 +82,20 @@
    "fieldtype": "Link",
    "label": "Send to Notion at Status",
    "options": "TP Development Status"
+  },
+  {
+   "default": "0",
+   "depends_on": "eval:doc.notion_enabled",
+   "fieldname": "notion_auto_send",
+   "fieldtype": "Check",
+   "label": "Send Automatically"
+  },
+  {
+   "depends_on": "eval:doc.notion_enabled",
+   "fieldname": "notion_columns",
+   "fieldtype": "Table",
+   "label": "Notion Columns",
+   "options": "TP Notion Column"
   }
  ],
  "grid_page_length": 50,
@@ -94,7 +110,7 @@
    "link_fieldname": "principal"
   }
  ],
- "modified": "2026-11-27 19:30:00.000000",
+ "modified": "2026-12-17 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "TechPark",
  "name": "Principal",
