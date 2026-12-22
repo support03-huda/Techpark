@@ -1,8 +1,10 @@
-// Last edited: 2026-12-17
+// Last edited: 2026-12-22
 // Copyright (c) 2026, Techpark International
 // 2026-11-22: check the Notion connection of a principal
 frappe.ui.form.on("Principal", {
 	refresh(frm) {
+		frm.toggle_display("section_notion", !!frappe.boot.techpark_show_notion); // 2026-12-22 (client): hidden while TechPark Settings > Use Notion is off
+		if (!frappe.boot.techpark_show_notion) return; // 2026-12-22: no Notion buttons either
 		if (frm.is_new() || !frm.doc.notion_enabled) return;
 		// 2026-11-22: create the table in a Notion page shared with the connection
 		frm.add_custom_button(__("Create Notion Table"), () =>

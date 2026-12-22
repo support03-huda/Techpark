@@ -1,4 +1,4 @@
-# Last edited: 2026-12-17
+# Last edited: 2026-12-22
 # Copyright (c) 2026, Techpark International
 # 2026-11-22: an opportunity "Sent to Principal" is pushed to the principal's Notion database (client)
 # 2026-12-17 (client): "Send to Notion" button on the opportunity, email PDF text, files, person; columns set on the Principal
@@ -344,8 +344,17 @@ def _trigger(principal):
 	return frappe.db.get_value("Principal", principal, "notion_trigger_status") or frappe.get_meta("Principal").get_field("notion_trigger_status").default  # 2026-11-26
 
 
+def notion_on():
+	"""2026-12-22 (client): TechPark Settings > Use Notion (off = no button, no sending)."""
+	from techpark.techpark.doctype.techpark_settings.techpark_settings import get_setting  # 2026-12-22: settings with defaults
+
+	return bool(get_setting("show_notion"))  # 2026-12-22: the switch
+
+
 def can_send(doc):
 	"""2026-12-17: the opportunity may be sent: Notion set up on its principal, not sent yet, at the status (client)."""
+	if not notion_on():  # 2026-12-22 (client): Notion hidden for now
+		return False  # 2026-12-22: no button
 	if doc.get("notion_page_url") or not doc.principal:  # 2026-12-17: sent already / no principal
 		return False  # 2026-12-17: no button
 	if not frappe.db.get_value("Principal", doc.principal, "notion_enabled"):  # 2026-12-17: principal does not push
@@ -367,6 +376,8 @@ def send_to_notion(name):
 
 def on_opportunity_refresh(doc):
 	"""Called after an opportunity is refreshed from its visits: sends it only with Principal > Send Automatically."""
+	if not notion_on():  # 2026-12-22 (client): Notion hidden for now: nothing is sent
+		return  # 2026-12-22: off
 	if not frappe.db.get_value("Principal", doc.principal, "notion_auto_send"):  # 2026-12-17: client: by the button
 		return  # 2026-12-17: wait for the button
 	if doc.status != _trigger(doc.principal) or doc.get("notion_page_url"):  # 2026-11-26: not at the status / sent

@@ -1,4 +1,4 @@
-# Last edited: 2026-12-15
+# Last edited: 2026-12-22
 # Copyright (c) 2026, Techpark International
 """TechPark Settings — reminder limits and the edit lock for salespeople."""
 
@@ -29,6 +29,7 @@ DEFAULTS = {
 	"daily_report": 1,
 	"daily_report_hour": 8,
 	"daily_report_greeting": "Good morning, have a nice day!",  # 2026-12-15 (client): first line of the daily report email
+	"show_notion": 0,  # 2026-12-22 (client): Notion hidden for now (Principal section, Send to Notion button, auto send)
 }
 TEXT_FIELDS = ("home_page", "email_sender_name", "email_from", "distributor_code", "daily_report_greeting")  # 2026-11-26: not numbers (2026-12-15: + greeting)
 DAY_FIELDS = ("follow_up_escalation_days", "prospect_cold_days", "not_visited_days", "lock_days", "stale_prospect_days")

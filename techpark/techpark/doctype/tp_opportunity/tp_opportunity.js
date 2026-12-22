@@ -20,6 +20,8 @@ frappe.ui.form.on("TP Opportunity", {
 			frappe.new_doc("Daily Visit Report", { customer: frm.doc.customer });
 		});
 		// 2026-12-17 (client): once sent, only the link to the Notion page is shown
+		frm.toggle_display("section_notion", !!frappe.boot.techpark_show_notion && !!frm.doc.notion_page_url); // 2026-12-22 (client): hidden while Use Notion is off
+		if (!frappe.boot.techpark_show_notion) return; // 2026-12-22 (client): TechPark Settings > Use Notion off: no Notion buttons
 		if (frm.doc.notion_page_url) {
 			frm.add_custom_button(__("Open in Notion"), () => window.open(frm.doc.notion_page_url, "_blank")); // 2026-12-17: open the page
 		} else if ((frm.doc.__onload || {}).notion_ready) {

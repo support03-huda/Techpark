@@ -42,6 +42,8 @@
   "stale_prospect_days",
   "section_lock",
   "lock_days",
+  "section_notion",
+  "show_notion",
   "section_card_scan",
   "openai_api_key",
   "openai_model",
@@ -271,6 +273,17 @@
    "label": "Lock Entries for Salespeople After (Days)"
   },
   {
+   "fieldname": "section_notion",
+   "fieldtype": "Section Break",
+   "label": "Notion"
+  },
+  {
+   "default": "0",
+   "fieldname": "show_notion",
+   "fieldtype": "Check",
+   "label": "Use Notion"
+  },
+  {
    "fieldname": "section_card_scan",
    "fieldtype": "Section Break",
    "label": "Visiting Card Scan"
@@ -301,7 +314,7 @@
  ],
  "issingle": 1,
  "links": [],
- "modified": "2026-12-15 12:00:00.000000",
+ "modified": "2026-12-22 13:00:00.000000",
  "modified_by": "Administrator",
  "module": "TechPark",
  "name": "TechPark Settings",
