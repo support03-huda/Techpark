@@ -1,4 +1,4 @@
-/* Last edited: 2026-12-12 */
+/* Last edited: 2026-12-24 */
 /* Copyright (c) 2026, Techpark International
    2026-12-10 (client): TechPark desk theme. The client wants only the main (primary) buttons in the theme colour;
    no cream background or other changes ("peeche ki cream hatado... bus button ko maroon kro").
@@ -29,4 +29,22 @@ html[data-theme="light"]:not([data-tp-theme="frappe-default"]) .btn.btn-primary:
    coloured by its --bt-solid-* variables, not .btn-primary; those get the theme colour too */
 html[data-theme="light"]:not([data-tp-theme="frappe-default"]) .es-button[data-variant="solid"] {
 	--bt-solid-bg: var(--tp-accent); --bt-solid-bg-hover: var(--tp-accent-dark); --bt-solid-bg-active: var(--tp-accent-dark); --bt-solid-fg: #FFFFFF;
+}
+
+/* ---------------------------------------------------------------- form sections
+   2026-12-24 (client): the lines between form sections were hard to see; each section now has a clear theme-coloured
+   separator and its title is bigger, bold and in the theme colour (maroon by default) with a small bar on its left */
+html[data-theme="light"]:not([data-tp-theme="frappe-default"]) .form-layout .form-section.card-section {
+	border-bottom: 2px solid color-mix(in srgb, var(--tp-accent) 30%, transparent); /* 2026-12-24: visible separator */
+}
+html[data-theme="light"]:not([data-tp-theme="frappe-default"]) .form-layout .form-section .section-head {
+	font-size: 15px; font-weight: 700; color: var(--tp-accent); /* 2026-12-24: bigger, bold, theme colour */
+	letter-spacing: .01em; padding-left: 10px; border-left: 4px solid var(--tp-accent); /* 2026-12-24: bar before the title */
+	line-height: 1.3; margin-bottom: 4px; /* 2026-12-24: a little room under the title */
+}
+html[data-theme="light"]:not([data-tp-theme="frappe-default"]) .form-layout .form-section .section-head .collapse-indicator {
+	color: var(--tp-accent); /* 2026-12-24: the open / close arrow in the same colour */
+}
+html[data-theme="light"]:not([data-tp-theme="frappe-default"]) .form-layout .form-section .section-head.collapsed {
+	background: var(--tp-accent-soft); border-radius: 0 6px 6px 0; padding-top: 4px; padding-bottom: 4px; /* 2026-12-24: closed sections stand out */
 }
