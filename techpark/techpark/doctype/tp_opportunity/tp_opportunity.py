@@ -1,4 +1,4 @@
-# Last edited: 2026-12-17
+# Last edited: 2026-12-24
 # Copyright (c) 2026, Techpark International
 """One development / opportunity: a customer's application line with a principal (and product category /
 wheel spec), followed from introduction to regularisation. Its status comes from the visits
@@ -18,9 +18,10 @@ class TPOpportunity(Document):
 		self.set_onload("notion_ready", can_send(self))  # 2026-12-17: read by tp_opportunity.js
 
 	def validate(self):
-		for field in ("application", "spec", "size"):
+		for field in ("application", "production_line", "spec", "size"):  # 2026-12-24: + production line
 			self.set(field, (self.get(field) or "").strip() or None)
-		self.title = " · ".join(p for p in (self.customer_name, self.application, self.principal, self.spec) if p)
+		# 2026-12-24 (client): Customer · Application · Prod. Line · Spec · Size (then the principal) identifies the line
+		self.title = " · ".join(p for p in (self.customer_name, self.application, self.production_line, self.spec, self.size, self.principal) if p)
 		# 2026-11-25: one line per Technical Lead: category / spec follow the latest visit (no key check)
 		if self.is_new() and not self.flags.skip_duplicate_check:  # 2026-11-26: lines made from visits are keyed by their lead
 			self.check_duplicate()

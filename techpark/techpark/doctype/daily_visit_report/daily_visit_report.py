@@ -1,4 +1,4 @@
-# Last edited: 2026-11-27
+# Last edited: 2026-12-24
 # Copyright (c) 2026, Techpark International
 """Daily Visit Report (DVR) — one record per customer visit, call or meeting.
 
@@ -211,6 +211,12 @@ class DailyVisitReport(Document):
 		self.set_contact()
 		self.validate_segment()
 		self.set_principal_rows()
+		self.set_title()  # 2026-12-24 (client): list shows Customer · Application · Prod. Line · Spec · Size
+
+	def set_title(self):
+		"""2026-12-24 (client): the visit's title identifies its line: Customer · Application · Prod. Line · Spec · Size."""
+		parts = (self.customer_name, self.application, self.production_line, self.spec, self.size)  # 2026-12-24: client's order
+		self.title = " · ".join(p.strip() for p in parts if p and p.strip()) or self.customer_name  # 2026-12-24: empty parts left out
 
 	def set_contact(self):
 		"""Contact Person links the Customer Contact; Contact Person Name (also set from the
@@ -618,6 +624,7 @@ class DailyVisitReport(Document):
 	# submitted visit. Frappe skips validate() for these updates, so recompute here.
 	def before_update_after_submit(self):
 		self.set_principal_rows()
+		self.set_title()  # 2026-12-24: the line may change after submit too
 
 	def on_update_after_submit(self):
 		self.activate_customer()

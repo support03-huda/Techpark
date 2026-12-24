@@ -1,4 +1,4 @@
-# Last edited: 2026-12-17
+# Last edited: 2026-12-24
 # Copyright (c) 2026, Techpark International
 """Developments / opportunities from the visits.
 
@@ -140,6 +140,10 @@ def refresh_opportunity(name):
 		value = next((r.get(field) for r in reversed(rows) if r.get(field)), None)
 		if value:
 			doc.set(field, value)
+	# 2026-12-24 (client): Production Line of the line's Technical Lead (lists / reports filter by it)
+	lead = next((r.technical_lead for r in reversed(rows) if r.get("technical_lead")), None)  # 2026-12-24: latest visit's lead
+	if lead:  # 2026-12-24: a lead is linked
+		doc.production_line = frappe.db.get_value("TP Technical Lead", lead, "production_line")  # 2026-12-24: copied
 	set_milestones(doc, rows)
 	doc.flags.ignore_permissions = True
 	doc.save()

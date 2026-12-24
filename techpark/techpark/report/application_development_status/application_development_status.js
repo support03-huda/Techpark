@@ -1,4 +1,4 @@
-// Last edited: 2026-11-27
+// Last edited: 2026-12-24
 // Copyright (c) 2026, Techpark International
 
 // 2026-11-27: master values by App Key (renameable); also in public/js/techpark.js
@@ -15,6 +15,11 @@ techpark.colour = techpark.colour || ((m, v, f) => ((frappe.boot.techpark_colour
 frappe.query_reports["Application Development Status"] = {
 	filters: [
 		{ fieldname: "customer", label: __("Customer"), fieldtype: "Link", options: "TP Customer" },
+		// 2026-12-24 (client): Customer / Application / Prod. Line / Spec / Size identify a line
+		{ fieldname: "application", label: __("Application"), fieldtype: "Data" }, // 2026-12-24: contains
+		{ fieldname: "production_line", label: __("Production Line"), fieldtype: "Data" }, // 2026-12-24: contains
+		{ fieldname: "spec", label: __("Spec"), fieldtype: "Data" }, // 2026-12-24: contains
+		{ fieldname: "size", label: __("Size"), fieldtype: "Data" }, // 2026-12-24: contains
 		{ fieldname: "principal", label: __("Principal"), fieldtype: "Link", options: "Principal" },
 		{ fieldname: "visited_by", label: __("Sales Person"), fieldtype: "Link", options: "User" },
 		{ fieldname: "importance", label: __("Priority"), fieldtype: "Link", options: "TP Priority" }, // 2026-11-27: label Priority (client); // 2026-11-26: master

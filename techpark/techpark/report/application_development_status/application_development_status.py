@@ -1,4 +1,4 @@
-# Last edited: 2026-11-27
+# Last edited: 2026-12-24
 # Copyright (c) 2026, Techpark International
 """Where each development stands: one row per opportunity (customer + application / line + principal +
 wheel spec), like the client's Development Status and Sales Follow-up sheets. The status is the line's
@@ -29,6 +29,7 @@ def get_columns():
 		{"fieldname": "customer_name", "label": _("Customer"), "fieldtype": "Data", "width": 180},
 		{"fieldname": "industry", "label": _("Industry Domain"), "fieldtype": "Data", "width": 130},  # 2026-11-21: the customer's Industry Domain
 		{"fieldname": "application", "label": _("Application / Line"), "fieldtype": "Data", "width": 180},
+		{"fieldname": "production_line", "label": _("Production Line"), "fieldtype": "Data", "width": 130},  # 2026-12-24 (client)
 		{"fieldname": "principal", "label": _("Principal"), "fieldtype": "Link", "options": "Principal", "width": 95},
 		{"fieldname": "spec", "label": _("Principal Product Spec"), "fieldtype": "Data", "width": 150},
 		{"fieldname": "size", "label": _("Principal Product Size"), "fieldtype": "Data", "width": 130},
@@ -64,13 +65,16 @@ def get_data(filters):
 			conditions[column] = filters[field]
 	if filters.open_only:
 		conditions["lead_status"] = ("not in", ("Won", "Lost"))
+	for field in ("application", "production_line", "spec", "size"):  # 2026-12-24 (client): text filters, part of the text is enough
+		if filters.get(field):  # 2026-12-24: filled
+			conditions[field] = ("like", f"%{filters[field].strip()}%")  # 2026-12-24: contains
 
 	# get_list applies the permissions: a salesperson sees only their own opportunities.
 	opportunities = frappe.get_list(
 		"TP Opportunity",
 		filters=conditions,
 		fields=[
-			"name", "customer", "customer_name", "application", "principal", "category_name", "spec", "size",
+			"name", "customer", "customer_name", "application", "production_line", "principal",  # 2026-12-24: + production line "category_name", "spec", "size",
 			"importance", "sales_person", "stage", "status", "progress", "lead_status", "next_action",
 			"next_action_date", "follow_up", "last_visit", "last_dvr", "visits", "remarks", "present_status", "joint_with",
 			"invoice_oc", "samples", "trials", "bulk_trial_po", "regularised",
@@ -104,6 +108,7 @@ def get_data(filters):
 				"region": customer.territory_region,
 				"industry": customer.industry_domain,
 				"application": o.application,
+				"production_line": o.production_line,  # 2026-12-24 (client)
 				"principal": o.principal,
 				"supplier_product_category": o.category_name,
 				"spec": o.spec,
