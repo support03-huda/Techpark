@@ -1,4 +1,4 @@
-// Last edited: 2026-11-27
+// Last edited: 2026-12-24
 // Copyright (c) 2026, Techpark International
 // Customer Visit (DVR): one application line per visit. The Stage (Development / Sales) is chosen
 // first, then the line (principal, the customer's Technical Lead, category) and its status. On save the
@@ -470,43 +470,12 @@ techpark.dvr.lines = function (frm) {
 };
 
 techpark.dvr.render_stage = function (frm) {
-	const esc = frappe.utils.escape_html;
 	const rows = techpark.dvr.lines(frm);
-	techpark.dvr.render_headline(frm, rows);
-	if (!rows.length) {
-		frm.fields_dict.stage_html.$wrapper.html(
-			`<div class="text-muted small">${__("Pick the principal and application to track its Development and Sales stage.")}</div>`
-		);
-		return;
-	}
-	const color = (status) =>
-		// 2026-11-27: by what the status counts as (its master), not by its name
-		techpark.dvr.STATUS_RESULT[status] === "Won" ? "var(--green-500)"
-		: techpark.dvr.STATUS_RESULT[status] === "Lost" ? "var(--red-500)"
-		: techpark.dvr.STATUS_RESULT[status] === "On Hold" ? "var(--gray-500)"
-		: "var(--blue-500)";
-	const bars = rows
-		.map((row) => {
-			const status = (techpark.dvr.is_sales(row.stage) && row.sales_status) || row.development_status || "";
-			const pct = row.progress || 0;
-			const label = [row.application, row.principal, row.category_name].filter(Boolean).map(esc).join(" · ");
-			return `<div style="margin-bottom:10px;">
-				<div style="display:flex; justify-content:space-between; gap:8px; font-size:12px; margin-bottom:4px;">
-					<span><b>${label}</b></span>
-					<span>${techpark.dvr.stage_pill(row.stage)} <span class="text-muted">${status ? esc(__(status)) + " · " : ""}${pct}%</span></span>
-				</div>
-				<div style="position:relative; height:8px; border-radius:4px; background:var(--gray-200); overflow:hidden;">
-					<div style="height:100%; width:${pct}%; background:${color(status)}; transition:width .3s;"></div>
-					<div style="position:absolute; top:0; bottom:0; left:50%; width:2px; background:var(--fg-color);"></div>
-				</div>
-			</div>`;
-		})
-		.join("");
-	frm.fields_dict.stage_html.$wrapper.html(`
-		<div style="margin: 2px 0 6px;">
-			<div class="control-label" style="margin-bottom:8px;">${__(techpark.K("TP Stage", "Development"))} → ${__(techpark.K("TP Stage", "Sales"))}</div>
-			${bars}
-		</div>`);
+	techpark.dvr.render_headline(frm, rows); // the stage banner at the top of the form shows every line
+	// 2026-12-24 (client): the bar here repeated the top banner: only the hint is left, when no line is picked yet
+	frm.fields_dict.stage_html.$wrapper.html(
+		rows.length ? "" : `<div class="text-muted small">${__("Pick the principal and application to track its Development and Sales stage.")}</div>`
+	);
 };
 
 // Keep in sync with dvr_stage() in daily_visit_report.py and the list view.
