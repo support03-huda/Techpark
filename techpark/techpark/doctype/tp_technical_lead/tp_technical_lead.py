@@ -1,4 +1,4 @@
-# Last edited: 2026-12-14
+# Last edited: 2026-12-26
 # Copyright (c) 2026, Techpark International
 """One application of a customer (Demand Survey row). Filled once, then picked on visits."""
 
@@ -185,21 +185,25 @@ class TPTechnicalLead(Document):
 
 	def check_duplicate(self):
 		"""2026-11-26: one Technical Lead per customer + principal + application + production line
-		(one application can run on several lines: Ch-1, Ch-2 ...)."""
+		(one application can run on several lines: Ch-1, Ch-2 ...).
+		2026-12-26 (client): + Supplier Product Category: another wheel type (e.g. Vit. Conv. -> Vit. CBN) on the same
+		job is a new development, so it is its own lead (the old lead keeps its history)."""
 		if not (self.customer and self.principal and self.application_master):
 			return
 		other = frappe.db.sql(
 			"""select name from `tabTP Technical Lead`
 			where customer = %s and principal = %s and application_master = %s
-				and lower(trim(ifnull(production_line, ''))) = %s and ifnull(product, '') = %s and name != %s limit 1""",
+				and lower(trim(ifnull(production_line, ''))) = %s and ifnull(product, '') = %s
+				and ifnull(supplier_product_category, '') = %s and name != %s limit 1""",  # 2026-12-26: + category
 			(
 				self.customer, self.principal, self.application_master,
-				cstr(self.production_line).strip().lower(), cstr(self.product), self.name or "",
+				cstr(self.production_line).strip().lower(), cstr(self.product),
+				cstr(self.supplier_product_category), self.name or "",  # 2026-12-26: category is part of the lead
 			),  # 2026-11-26: Product is part of the lead too
 		)
 		if other:
 			frappe.throw(
-				_("This customer already has this Technical Lead (same application, product and production line): {0}. Open it, or make a DVR for it.").format(
+				_("This customer already has this Technical Lead (same application, product, production line and product category): {0}. Open it, or make a DVR for it.").format(  # 2026-12-26: + category
 					frappe.get_desk_link("TP Technical Lead", other[0][0])
 				),
 				frappe.DuplicateEntryError,

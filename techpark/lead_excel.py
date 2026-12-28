@@ -1,4 +1,4 @@
-# Last edited: 2026-12-14
+# Last edited: 2026-12-26
 # Copyright (c) 2026, Techpark International
 """2026-12-12 (client): Technical Leads through Excel.
 
@@ -320,16 +320,18 @@ def _row_values(columns, cells, decisions=None, missing=None):
 
 def _existing_lead(values):
 	"""2026-12-12: the lead already in the system for this row, matched like the form's duplicate check
-	(customer + principal + application + product + production line), else None."""
+	(customer + principal + application + product + production line + product category), else None."""
 	if not (values.get("customer") and values.get("principal") and values.get("application_master")):
 		return None
 	found = frappe.db.sql(
 		"""select name from `tabTP Technical Lead`
 		where customer = %s and principal = %s and application_master = %s
-			and lower(trim(ifnull(production_line, ''))) = %s and ifnull(product, '') = %s limit 1""",
+			and lower(trim(ifnull(production_line, ''))) = %s and ifnull(product, '') = %s
+			and ifnull(supplier_product_category, '') = %s limit 1""",  # 2026-12-26: + category, like the form
 		(
 			values["customer"], values["principal"], values["application_master"],
 			cstr(values.get("production_line")).strip().lower(), cstr(values.get("product")),
+			cstr(values.get("supplier_product_category")),  # 2026-12-26: another wheel type = a new lead
 		),
 	)
 	return found[0][0] if found else None

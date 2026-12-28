@@ -1,4 +1,4 @@
-# Last edited: 2026-11-27
+# Last edited: 2026-12-26
 # Copyright (c) 2026, Techpark International
 """Common Application list (Customer Application master), the same for every customer.
 
@@ -53,6 +53,8 @@ def lead_query(doctype, txt, searchfield, start, page_len, filters):
 	customer = (filters or {}).get("customer") or ""
 	principal = (filters or {}).get("principal") or ""  # 2026-11-26: only the picked principal's leads
 	stage = (filters or {}).get("stage") or ""  # 2026-11-26: Development visit -> development leads, Sales -> regularised ones
+	# 2026-12-26 (client): closed leads (Trial Failed / Lost) are listed too, after the open ones, so work can restart on them;
+	# a visit with an open status puts the lead back to Under Development (set_lead_progress)
 	return frappe.db.sql(
 		"""
 		select l.name, l.principal, p.product_name, l.application, l.production_line, c.category_name, l.spec, l.size, l.current_status
@@ -60,11 +62,10 @@ def lead_query(doctype, txt, searchfield, start, page_len, filters):
 		left join `tabCustomer Product` p on p.name = l.product
 		left join `tabSupplier Product Category` c on c.name = l.supplier_product_category
 		where l.customer = %(customer)s and (%(principal)s = '' or l.principal = %(principal)s)
-			and ifnull(l.is_closed, 0) = 0
 			and (%(stage)s = '' or ifnull(l.stage, '') in ('', %(stage)s))
 			and (l.name like %(txt)s or l.application like %(txt)s or ifnull(p.product_name, '') like %(txt)s
 				or ifnull(l.production_line, '') like %(txt)s or l.principal like %(txt)s)
-		order by l.last_visit desc, l.creation desc
+		order by ifnull(l.is_closed, 0), l.last_visit desc, l.creation desc
 		limit %(start)s, %(page_len)s
 		""",
 		{"customer": customer, "principal": principal, "stage": stage, "txt": f"%{txt}%", "start": start, "page_len": page_len},

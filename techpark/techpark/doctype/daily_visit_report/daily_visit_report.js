@@ -61,7 +61,7 @@ frappe.ui.form.on("Daily Visit Report", {
 		// 2026-11-26: the visit picks one of the customer's Technical Leads (application · product · line · principal)
 		frm.set_query("technical_lead", () => ({
 			query: "techpark.application.lead_query",
-			// 2026-11-26: that principal's leads of the visit's stage (closed ones not offered)
+			// 2026-11-26: that principal's leads of the visit's stage (2026-12-26: closed ones too, listed last, to restart work)
 			filters: { customer: frm.doc.customer || "", principal: frm.doc.principal || "", stage: frm.doc.dvr_stage || "" },
 		}));
 		frm.set_query("supplier_product_category", () => ({
