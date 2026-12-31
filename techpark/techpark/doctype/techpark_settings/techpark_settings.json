@@ -38,6 +38,7 @@
   "daily_report_greeting",
   "column_break_daily_report",
   "report_roles",
+  "daily_report_leave_out",
   "section_dashboard",
   "stale_prospect_days",
   "board_default_show",
@@ -251,6 +252,13 @@
    "options": "TP Role"
   },
   {
+   "depends_on": "eval:doc.daily_report",
+   "fieldname": "daily_report_leave_out",
+   "fieldtype": "Table MultiSelect",
+   "label": "Leave Out These Users",
+   "options": "TP Pending Work User"
+  },
+  {
    "fieldname": "section_dashboard",
    "fieldtype": "Section Break",
    "label": "Dashboard"
@@ -322,7 +330,7 @@
  ],
  "issingle": 1,
  "links": [],
- "modified": "2026-12-31 12:00:00.000000",
+ "modified": "2026-12-31 13:00:00.000000",
  "modified_by": "Administrator",
  "module": "TechPark",
  "name": "TechPark Settings",

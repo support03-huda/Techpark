@@ -1,4 +1,4 @@
-# Last edited: 2026-12-15
+# Last edited: 2026-12-31  (users in TechPark Settings > Leave Out These Users get no row in the report)
 # Copyright (c) 2026, Techpark International
 """2026-11-30 (client): a daily email to the admins about the day before — visits (DVR), leads, the dashboard
 numbers, every salesperson's progress and the follow-ups.
@@ -124,6 +124,9 @@ def build(day=None):
 	status_colour = {r.name: result_colour.get(r.result, "blue") for r in status_rows()}
 
 	people = defaultdict(lambda: defaultdict(int))
+	# 2026-12-31 (client): users picked in TechPark Settings > Daily Report > Leave Out These Users get no row in the report
+	leave_out = set(frappe.get_all("TP Pending Work User", filters={"parenttype": "TechPark Settings",
+	                                                               "parentfield": "daily_report_leave_out"}, pluck="user"))
 	for user in frappe.get_all("Has Role", filters={"parenttype": "User", "role": ("in", list(app_roles()))}, pluck="parent", distinct=True):
 		if frappe.db.get_value("User", user, "enabled") and user not in ("Administrator", "Guest"):
 			people[user]
@@ -163,7 +166,8 @@ def build(day=None):
 			(_("Next Action Overdue"), board["overdue"], "orange"),
 		],
 		"people": [{"name": get_fullname(u), **{k: p[k] for k in ("visits", "dev", "sales", "leads", "due", "done", "missed", "overdue")}}
-		           for u, p in sorted(people.items(), key=lambda kv: (-kv[1]["visits"], get_fullname(kv[0])))],
+		           for u, p in sorted(people.items(), key=lambda kv: (-kv[1]["visits"], get_fullname(kv[0])))
+		           if u not in leave_out],  # 2026-12-31 (client): TechPark Settings > Daily Report > Leave Out These Users
 		"visits": [{"person": get_fullname(v.visited_by), "customer": v.customer_name, "stage": v.dvr_stage, "stage_colour": stage_colour.get(v.dvr_stage),
 		            "status": v.status, "status_colour": status_colour.get(v.status, "blue"), "lead": v.technical_lead,
 		            "lead_url": url("tp-technical-lead", v.technical_lead), "application": v.application, "next_action": v.next_action,
