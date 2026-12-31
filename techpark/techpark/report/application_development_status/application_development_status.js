@@ -1,4 +1,4 @@
-// Last edited: 2026-12-24
+// Last edited: 2026-12-31  (Open Only unticked by default - TechPark Settings > Boards: Default Show)
 // Copyright (c) 2026, Techpark International
 
 // 2026-11-27: master values by App Key (renameable); also in public/js/techpark.js
@@ -32,7 +32,7 @@ frappe.query_reports["Application Development Status"] = {
 		},
 		// 2026-11-26: the Status list also has the statuses added to the masters (onload)
 		{ fieldname: "lead_status", label: __("Result"), fieldtype: "Select", options: "\nOpen\nWon\nLost\nOn Hold" },
-		{ fieldname: "open_only", label: __("Open Only (not Won / Lost)"), fieldtype: "Check", default: 1 },
+		{ fieldname: "open_only", label: __("Open Only (not Won / Lost)"), fieldtype: "Check", default: (frappe.boot.techpark_board_show || "All") === "Open" ? 1 : 0 }, // 2026-12-31 (client): off unless TechPark Settings > Boards: Default Show is Open
 	],
 
 	// 2026-11-26: Development / Sales Status are masters: the Status filter lists them all

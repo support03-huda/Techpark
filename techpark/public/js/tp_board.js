@@ -1,4 +1,4 @@
-// Last edited: 2026-12-22
+// Last edited: 2026-12-31  (Show filter opens on TechPark Settings > Boards: Default Show - All)
 // Copyright (c) 2026, Techpark International
 // Shared by the Development Board and the Sales Board pages (included by their page scripts).
 // Every application line (TP Opportunity) of that stage under its customer, with its status on the
@@ -19,7 +19,7 @@ class TPBoard {
 	constructor(page, stage) {
 		this.page = page;
 		this.stage = stage;
-		this.filters = { show: "Open" };
+		this.filters = { show: frappe.boot.techpark_board_show || "All" }; // 2026-12-31 (client): TechPark Settings > Boards: Default Show (All)
 		this.status = "";
 		this.make_filters();
 		this.page.set_primary_action(__("Refresh"), () => this.refresh(), "refresh");
@@ -36,7 +36,7 @@ class TPBoard {
 	make_filters() {
 		const is_manager = (frappe.boot.techpark_roles?.admin || []).some((r) => frappe.user.has_role(r)); // 2026-11-26: Admin Roles (TechPark Settings)
 		[
-			{ fieldname: "show", label: __("Show"), fieldtype: "Select", options: ["Open", "All", "Won", "Lost"].join("\n"), default: "Open" },
+			{ fieldname: "show", label: __("Show"), fieldtype: "Select", options: ["Open", "All", "Won", "Lost"].join("\n"), default: this.filters.show }, // 2026-12-31: default from TechPark Settings
 			{ fieldname: "customer", label: __("Customer"), fieldtype: "Link", options: "TP Customer" },
 			{ fieldname: "principal", label: __("Principal"), fieldtype: "Link", options: "Principal" },
 			is_manager ? { fieldname: "sales_person", label: __("Sales Person"), fieldtype: "Link", options: "User" } : null,

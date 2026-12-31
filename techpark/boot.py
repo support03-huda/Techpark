@@ -1,4 +1,4 @@
-# Last edited: 2026-12-22
+# Last edited: 2026-12-31  (boards' default Show from TechPark Settings)
 # Copyright (c) 2026, Techpark International
 """Desk boot: the Expense Approvals menu only for users who can approve expenses
 (approvers, admins, and managers somebody reports to in TP Team Member).
@@ -36,6 +36,7 @@ def extend_bootinfo(bootinfo):
 	from techpark.techpark.doctype.techpark_settings.techpark_settings import get_setting  # 2026-12-22: settings with defaults
 
 	bootinfo.techpark_show_notion = get_setting("show_notion")  # 2026-12-22 (client): TechPark Settings > Use Notion for the desk scripts
+	bootinfo.techpark_board_show = get_setting("board_default_show")  # 2026-12-31 (client): boards / report open on this (All)
 	bootinfo.techpark_expense_approver = can_approve_expenses()
 	if bootinfo.techpark_expense_approver:
 		return
